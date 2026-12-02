@@ -1,6 +1,8 @@
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -157,6 +159,48 @@ describe("the login is a PKCE code exchange (#481)", () => {
       await expect(code).resolves.toBe("one-time");
     } finally {
       taken.close();
+    }
+  });
+
+  it("answers a path it cannot parse with a 400 and keeps the login alive", { timeout: 15_000 }, async () => {
+    // In a child process: before the fix, `GET //[` threw an uncaught ERR_INVALID_URL that ended the process, which
+    // inside vitest's worker would read as a crashed run rather than as this test failing.
+    const probe = createServer();
+    await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
+    const port = probe.address().port;
+    await new Promise((resolve) => probe.close(resolve));
+    const loginJs = new URL("../src/commands/login.js", import.meta.url).href;
+    const script = `const { startCallbackServer } = await import(${JSON.stringify(loginJs)});
+const { callbackUrl, code } = await startCallbackServer("s".repeat(64), [${port}]);
+console.log(callbackUrl);
+console.log("code=" + (await code));`;
+    const child = spawn(process.execPath, ["--input-type=module", "-e", script], { stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (chunk) => (out += chunk));
+    child.stderr.on("data", (chunk) => (err += chunk));
+    const exited = new Promise((resolve) => child.on("exit", (exitCode) => resolve(exitCode)));
+    try {
+      await vi.waitFor(() => expect(out, err).toContain("/callback"), { timeout: 10_000 });
+      const callbackUrl = out.trim().split("\n")[0];
+
+      // A raw request line: an HTTP client would normalise `//[` before it left.
+      const raw = await new Promise((resolve, reject) => {
+        const socket = connect(port, "127.0.0.1", () => socket.write("GET //[ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"));
+        let answer = "";
+        socket.on("data", (chunk) => (answer += chunk));
+        socket.on("end", () => resolve(answer));
+        socket.on("error", reject);
+      });
+      expect(raw.split("\r\n")[0]).toBe("HTTP/1.1 400 Bad Request");
+      expect(child.exitCode, err).toBeNull();
+
+      const res = await fetch(`${callbackUrl}?${new URLSearchParams({ code: "after-the-probe", state: "s".repeat(64) })}`);
+      expect(res.status).toBe(200);
+      expect(await exited, err).toBe(0);
+      expect(out).toContain("code=after-the-probe");
+    } finally {
+      child.kill();
     }
   });
 });

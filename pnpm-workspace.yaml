@@ -16,3 +16,13 @@ minimumReleaseAge: 10080
 # (sdk/js's bundler): its postinstall verifies or fetches the platform binary. Nothing else in this tree has one.
 onlyBuiltDependencies:
   - esbuild
+
+# Advisories `pnpm audit` reports that no code here can reach — each with why, and when to drop it.
+auditConfig:
+  ignoreGhsas:
+    # cross-spawn 7.0.6 — command injection when spawning a .bat / .cmd on Windows; the escaping it fixes runs only on
+    # win32. One path: packages/mcp > @modelcontextprotocol/sdk > cross-spawn, and in the MCP SDK only client/stdio.js
+    # (StdioClientTransport) imports it; the MCP server imports the server side alone, and its tests use
+    # client/index.js over InMemoryTransport, which spawns nothing. The published @imagestep/mcp carries no lockfile,
+    # so a user's install resolves its own cross-spawn. Drop it when the lock has cross-spawn >= 7.1.0.
+    - GHSA-ghv9-86vm-4v8m

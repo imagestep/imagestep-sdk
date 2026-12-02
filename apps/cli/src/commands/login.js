@@ -124,7 +124,14 @@ export function startCallbackServer(expectedState, candidatePorts = CALLBACK_POR
     settle = { resolve, reject };
   });
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, `http://${CALLBACK_HOST}`);
+    // `URL.parse`, not `new URL`: a path it cannot parse (`GET //[`) throws inside this synchronous handler, and
+    // that takes the whole CLI down mid-login — any web page the browser has open can send it to this port.
+    const url = URL.parse(req.url, `http://${CALLBACK_HOST}`);
+    if (!url) {
+      res.writeHead(400);
+      res.end();
+      return;
+    }
     if (url.pathname !== "/callback") {
       res.writeHead(404);
       res.end("Not found");
