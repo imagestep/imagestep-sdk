@@ -40,7 +40,7 @@ dependency that never reaches the browser belongs in §4, not here.
 | [react-dom](https://github.com/facebook/react)                   | 19.3.1  | MIT — © Meta Platforms, Inc. and affiliates       |
 | [next](https://github.com/vercel/next.js)                        | 16.4.6  | MIT — © 2025 Vercel, Inc.                         |
 | [radix-ui](https://github.com/radix-ui/primitives)               | 1.8.1   | MIT — © 2022 WorkOS                               |
-| [lucide-react](https://github.com/lucide-icons/lucide)           | 1.82.0  | ISC — © 2026 Lucide Icons and Contributors — §5.1 |
+| [lucide-react](https://github.com/lucide-icons/lucide)           | 1.83.0  | ISC — © 2026 Lucide Icons and Contributors — §5.1 |
 | [class-variance-authority](https://github.com/joe-bell/cva)      | 0.7.1   | Apache-2.0 — §5.2                                 |
 | [clsx](https://github.com/lukeed/clsx)                           | 2.1.1   | MIT — © Luke Edwards                              |
 | [tailwind-merge](https://github.com/dcastil/tailwind-merge)      | 3.7.1   | MIT — © 2021 Dany Castillo                        |
@@ -160,7 +160,7 @@ bundles nothing, so npm fetches each of these because our manifest asks for it.
 | [file-type](https://github.com/sindresorhus/file-type)         | 22.3.0  | MIT — © Sindre Sorhus                          |
 | [js-yaml](https://github.com/nodeca/js-yaml)                   | 5.5.0   | MIT — © 2011-2015 Vitaly Puzrin                |
 | [open](https://github.com/sindresorhus/open)                   | 11.0.4  | MIT — © Sindre Sorhus                          |
-| [undici](https://github.com/nodejs/undici)                     | 8.13.1  | MIT — © Matteo Collina and Undici contributors |
+| [undici](https://github.com/nodejs/undici)                     | 8.14.0  | MIT — © Matteo Collina and Undici contributors |
 
 Seven MIT rows; the body is §5.3, quoted once, and each row's copyright line is
 its own.

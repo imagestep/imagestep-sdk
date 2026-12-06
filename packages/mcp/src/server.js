@@ -236,7 +236,7 @@ export const jobItemRefSchema = z.object({
     .object({ reason: z.string().nullish(), source: z.string().nullish() })
     .nullish()
     .describe(
-      "Only when resultAssetId was not made from the RAW file's sensor data: a JPEG XL DNG (iPhone ProRAW) is made from the camera's embedded JPEG — reason jpeg-xl, source embedded-preview."
+      "Only when resultAssetId was not made from the RAW file's sensor data: a JPEG XL DNG (iPhone ProRAW, or Adobe DNG Converter / Lightroom with JPEG XL on) is made from the full-size rendering embedded in it (the camera's JPEG or a JPEG XL preview) — reason jpeg-xl, source embedded-preview."
     ),
   error: z.string().optional(),
   errorCode: z.string().nullish(),

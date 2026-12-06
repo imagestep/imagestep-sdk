@@ -279,16 +279,16 @@ class Details(TypedDict, total=False):
 
 class Downgrade(TypedDict, total=False):
     """
-    Present only when the item's product was not made from the RAW file's sensor data — the image you got is the camera's own embedded JPEG, not a conversion of the RAW
+    Present only when the item's product was not made from the RAW file's sensor data — the image you got is the full-size rendering embedded in the file (the camera's JPEG or a JPEG XL preview), not a conversion of the RAW
     """
 
     reason: str
     """
-    Why the sensor data was not converted: `jpeg-xl`, a DNG whose sensor data is JPEG XL compressed (iPhone ProRAW since iOS 18)
+    Why the sensor data was not converted: `jpeg-xl`, a DNG whose sensor data is JPEG XL compressed (iPhone ProRAW since iOS 18, or saved with JPEG XL on in Adobe DNG Converter / Lightroom)
     """
     source: str
     """
-    What the product was made from instead: `embedded-preview`, the full-size JPEG the camera stored in the file
+    What the product was made from instead: `embedded-preview`, the full-size rendering embedded in the file (the camera's JPEG or a JPEG XL preview)
     """
 
 
@@ -665,7 +665,7 @@ class JobItem(TypedDict, total=False):
     """
     downgrade: Downgrade
     """
-    Present only when `resultAssetId` was not made from the RAW file's sensor data: a DNG whose sensor data is JPEG XL compressed (iPhone ProRAW since iOS 18) is made from the full-size JPEG the camera stored in it. `reason` is `jpeg-xl` and `source` `embedded-preview`, the only values today
+    Present only when `resultAssetId` was not made from the RAW file's sensor data: a DNG whose sensor data is JPEG XL compressed (iPhone ProRAW since iOS 18, or saved with JPEG XL on in Adobe DNG Converter / Lightroom) is made from the full-size rendering embedded in it (the camera's JPEG or a JPEG XL preview). `reason` is `jpeg-xl` and `source` `embedded-preview`, the only values today
     """
     durationMs: int
     """
