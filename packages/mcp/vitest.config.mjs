@@ -3,7 +3,8 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.js"],
     // Each test file's temp folder is its own and goes when the file ends (setup.js); the sweep takes what killed runs
-    // left behind (#896, as apps/cli #880).
+    // left behind (#896, as apps/cli #880). It also makes vi.waitFor / vi.waitUntil give up at two thirds of the case's
+    // timeout, not 1 s.
     setupFiles: ["./test/setup.js"],
     globalSetup: ["./test/global-setup.js"],
     environment: "node",
