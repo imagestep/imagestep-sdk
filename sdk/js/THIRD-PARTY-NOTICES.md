@@ -39,7 +39,7 @@ dependency that never reaches the browser belongs in §4, not here.
 | [react](https://github.com/facebook/react)                       | 19.3.1  | MIT — © Meta Platforms, Inc. and affiliates       |
 | [react-dom](https://github.com/facebook/react)                   | 19.3.1  | MIT — © Meta Platforms, Inc. and affiliates       |
 | [next](https://github.com/vercel/next.js)                        | 16.5.0  | MIT — © 2025 Vercel, Inc.                         |
-| [radix-ui](https://github.com/radix-ui/primitives)               | 1.8.1   | MIT — © 2022 WorkOS                               |
+| [radix-ui](https://github.com/radix-ui/primitives)               | 1.8.2   | MIT — © 2022 WorkOS                               |
 | [lucide-react](https://github.com/lucide-icons/lucide)           | 1.87.0  | ISC — © 2026 Lucide Icons and Contributors — §5.1 |
 | [class-variance-authority](https://github.com/joe-bell/cva)      | 0.7.1   | Apache-2.0 — §5.2                                 |
 | [clsx](https://github.com/lukeed/clsx)                           | 2.1.1   | MIT — © Luke Edwards                              |
@@ -58,7 +58,7 @@ libraries those pages stand on are served from this origin too:
 | Package                                                               | Version | Licence                                |
 | --------------------------------------------------------------------- | ------- | -------------------------------------- |
 | [react-hook-form](https://github.com/react-hook-form/react-hook-form) | 7.92.0  | MIT — © 2019-present Beier(Bill) Luo   |
-| [@hookform/resolvers](https://github.com/react-hook-form/resolvers)   | 7.0.10  | MIT — © 2019-present Beier(Bill) Luo   |
+| [@hookform/resolvers](https://github.com/react-hook-form/resolvers)   | 7.0.12  | MIT — © 2019-present Beier(Bill) Luo   |
 | [zod](https://github.com/colinhacks/zod)                              | 4.6.7   | MIT — © 2025 Colin McDonnell           |
 | [date-fns](https://github.com/date-fns/date-fns)                      | 4.4.0   | MIT — © 2021 Sasha Koss and Lesha Koss |
 
@@ -160,7 +160,7 @@ bundles nothing, so npm fetches each of these because our manifest asks for it.
 | [file-type](https://github.com/sindresorhus/file-type)         | 22.3.0  | MIT — © Sindre Sorhus                          |
 | [js-yaml](https://github.com/nodeca/js-yaml)                   | 5.5.0   | MIT — © 2011-2015 Vitaly Puzrin                |
 | [open](https://github.com/sindresorhus/open)                   | 11.0.4  | MIT — © Sindre Sorhus                          |
-| [undici](https://github.com/nodejs/undici)                     | 8.14.0  | MIT — © Matteo Collina and Undici contributors |
+| [undici](https://github.com/nodejs/undici)                     | 8.14.1  | MIT — © Matteo Collina and Undici contributors |
 
 Seven MIT rows; the body is §5.3, quoted once, and each row's copyright line is
 its own.
