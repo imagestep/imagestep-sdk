@@ -38,8 +38,8 @@ dependency that never reaches the browser belongs in §4, not here.
 | ---------------------------------------------------------------- | ------- | ------------------------------------------------- |
 | [react](https://github.com/facebook/react)                       | 19.3.1  | MIT — © Meta Platforms, Inc. and affiliates       |
 | [react-dom](https://github.com/facebook/react)                   | 19.3.1  | MIT — © Meta Platforms, Inc. and affiliates       |
-| [next](https://github.com/vercel/next.js)                        | 16.5.0  | MIT — © 2025 Vercel, Inc.                         |
-| [radix-ui](https://github.com/radix-ui/primitives)               | 1.8.3   | MIT — © 2022 WorkOS                               |
+| [next](https://github.com/vercel/next.js)                        | 16.5.1  | MIT — © 2025 Vercel, Inc.                         |
+| [radix-ui](https://github.com/radix-ui/primitives)               | 1.8.4   | MIT — © 2022 WorkOS                               |
 | [lucide-react](https://github.com/lucide-icons/lucide)           | 1.88.0  | ISC — © 2026 Lucide Icons and Contributors — §5.1 |
 | [class-variance-authority](https://github.com/joe-bell/cva)      | 0.7.1   | Apache-2.0 — §5.2                                 |
 | [clsx](https://github.com/lukeed/clsx)                           | 2.1.1   | MIT — © Luke Edwards                              |
@@ -49,7 +49,7 @@ dependency that never reaches the browser belongs in §4, not here.
 | [react-virtuoso](https://github.com/petyosi/react-virtuoso)      | 4.18.24 | MIT — © 2020 Petyo Ivanov                         |
 | [@virtuoso.dev/masonry](https://github.com/petyosi/react-virtuoso/tree/master/packages/masonry) | 1.4.3   | MIT — © Petyo Ivanov                              |
 | [minisearch](https://github.com/lucaong/minisearch)              | 7.2.0   | MIT — © 2022 Luca Ongaro                          |
-| [fflate](https://github.com/101arrowz/fflate)                     | 0.8.3   | MIT — © 2026 Arjun Barrett                        |
+| [fflate](https://github.com/101arrowz/fflate)                     | 0.8.4   | MIT — © 2026 Arjun Barrett                        |
 
 Since #106 the console mounts its account pages (login, sign-out, privacy & data)
 from **site-kit**, which ships SOURCE and is compiled into this bundle, so the
