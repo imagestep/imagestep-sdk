@@ -43,7 +43,7 @@ does.
 | `@floating-ui/dom` | 1.8.1 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
 | `@floating-ui/react-dom` | 2.1.10 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
 | `@floating-ui/utils` | 0.2.13 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
-| `@hookform/resolvers` | 7.0.22 | MIT | Copyright (c) 2019-present Beier(Bill) Luo | 1 |
+| `@hookform/resolvers` | 7.0.24 | MIT | Copyright (c) 2019-present Beier(Bill) Luo | 1 |
 | `@next/env` | 16.5.3 | MIT | Copyright (c) 2025 Vercel, Inc. | 1 |
 | `@next/safe-image-optimization` | 0.0.5 | MIT | Copyright (c) 2026 Vercel, Inc. | 1 |
 | `@radix-ui/react-accessible-icon` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
@@ -107,7 +107,7 @@ does.
 | `@swc/helpers` | 0.5.24 | Apache-2.0 | Copyright 2024 SWC contributors. | 4 |
 | `@virtuoso.dev/gurx` | 1.2.3 | MIT | Copyright (c) 2024 Petyo Ivanov | 1 |
 | `@virtuoso.dev/masonry` | 1.4.4 | MIT | Copyright (c) Petyo Ivanov | 1 |
-| `baseline-browser-mapping` | 2.11.45 | Apache-2.0 | in its text | 6 |
+| `baseline-browser-mapping` | 2.11.46 | Apache-2.0 | in its text | 6 |
 | `caniuse-lite` | 1.0.30001835 | CC-BY-4.0 | in its text | 7 |
 | `class-variance-authority` | 0.7.1 | Apache-2.0 | Copyright 2022 Joe Bell | 8 |
 | `client-only` | 0.0.1 | MIT | none stated | none shipped |
@@ -355,7 +355,7 @@ for them, and what they ask for in turn.
 | `is-in-ssh` | 1.0.0 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) | 1 |
 | `is-inside-container` | 1.0.0 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) | 1 |
 | `is-wsl` | 3.1.1 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) | 1 |
-| `js-yaml` | 5.6.0 | MIT | Copyright (C) 2011-2015 by Vitaly Puzrin | 1 |
+| `js-yaml` | 5.6.1 | MIT | Copyright (C) 2011-2015 by Vitaly Puzrin | 1 |
 | `ms` | 2.1.3 | MIT | Copyright (c) 2020 Vercel, Inc. | 1 |
 | `mz` | 2.7.0 | MIT | Copyright (c) 2014-2016 Jonathan Ong me@jongleberry.com and Contributors | 1 |
 | `object-assign` | 4.1.1 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com) | 1 |
