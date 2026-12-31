@@ -43,7 +43,7 @@ does.
 | `@floating-ui/dom` | 1.8.1 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
 | `@floating-ui/react-dom` | 2.1.10 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
 | `@floating-ui/utils` | 0.2.13 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
-| `@hookform/resolvers` | 7.0.24 | MIT | Copyright (c) 2019-present Beier(Bill) Luo | 1 |
+| `@hookform/resolvers` | 7.0.26 | MIT | Copyright (c) 2019-present Beier(Bill) Luo | 1 |
 | `@next/env` | 16.5.3 | MIT | Copyright (c) 2025 Vercel, Inc. | 1 |
 | `@next/safe-image-optimization` | 0.0.5 | MIT | Copyright (c) 2026 Vercel, Inc. | 1 |
 | `@radix-ui/react-accessible-icon` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
@@ -116,8 +116,8 @@ does.
 | `detect-node-es` | 1.1.0 | MIT | Copyright (c) 2017 Ilya Kantor | 1 |
 | `fflate` | 0.8.4 | MIT | Copyright (c) 2026 Arjun Barrett | 1 |
 | `get-nonce` | 1.0.1 | MIT | Copyright (c) 2020 Anton Korzunov | 1 |
-| `lucide-react` | 1.94.0 | ISC | Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis | 13 |
-| `minisearch` | 7.2.0 | MIT | Copyright 2022 Luca Ongaro | 1 |
+| `lucide-react` | 1.96.0 | ISC | Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis | 13 |
+| `minisearch` | 7.3.0 | MIT | Copyright 2022 Luca Ongaro | 1 |
 | `nanoid` | 3.3.20 | MIT | Copyright 2017 Andrey Sitnik <andrey@sitnik.ru> | 1 |
 | `next` | 16.5.3 | MIT | Copyright (c) 2025 Vercel, Inc. | 1 |
 | `next-themes` | 0.4.6 | MIT | Copyright (c) 2022 Paco Coursey | 1 |
@@ -261,11 +261,11 @@ for them, and what they ask for in turn.
 | `gopd` | 1.2.0 | MIT | Copyright (c) 2022 Jordan Harband | 1 |
 | `has-symbols` | 1.1.0 | MIT | Copyright (c) 2016 Jordan Harband | 1 |
 | `hasown` | 2.0.4 | MIT | Copyright (c) Jordan Harband and contributors | 1 |
-| `hono` | 4.13.27 | MIT | Copyright (c) 2021 - present, Yusuke Wada and Hono contributors | 1 |
+| `hono` | 4.13.28 | MIT | Copyright (c) 2021 - present, Yusuke Wada and Hono contributors | 1 |
 | `http-errors` | 2.0.1 | MIT | Copyright (c) 2014 Jonathan Ong me@jongleberry.com; Copyright (c) 2016 Douglas Christopher Wilson doug@somethingdoug.com | 1 |
 | `iconv-lite` | 0.7.3 | MIT | Copyright (c) 2011 Alexander Shtuchkin | 1 |
 | `inherits` | 2.0.4 | ISC | Copyright (c) Isaac Z. Schlueter | 2 |
-| `ip-address` | 10.7.7 | MIT | Copyright (C) 2011 by Beau Gunderson | 1 |
+| `ip-address` | 10.7.8 | MIT | Copyright (C) 2011 by Beau Gunderson | 1 |
 | `ipaddr.js` | 1.9.1 | MIT | Copyright (C) 2011-2017 whitequark <whitequark@whitequark.org> | 1 |
 | `is-promise` | 4.0.0 | MIT | Copyright (c) 2014 Forbes Lindesay | 1 |
 | `isexe` | 2.0.0 | ISC | Copyright (c) Isaac Z. Schlueter and Contributors | 2 |
