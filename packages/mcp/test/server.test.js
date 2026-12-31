@@ -472,6 +472,15 @@ describe("transform", () => {
     expect(res2.structuredContent.error.message).toMatch(/private address/);
   });
 
+  it("refuses a transform that names no image, before anything is submitted", async () => {
+    const run = vi.fn();
+    const mcp = await connect(fake({ ops: { run } }));
+    const res = await mcp.callTool({ name: "transform", arguments: { op: "grayscale" } });
+    expect(res.isError).toBe(true);
+    expect(res.structuredContent.error).toMatchObject({ code: "invalid_param", param: "asset_ids" });
+    expect(run).not.toHaveBeenCalled();
+  });
+
   it("urls are handed to the service to fetch, and the created assets go into the job (#219)", async () => {
     const fromUrl = vi.fn(async (urls) => urls.map((url, i) => ({ url, asset: { id: `ast_u${i}`, status: "DONE" } })));
     const upload = vi.fn();
@@ -1887,6 +1896,30 @@ describe("tool annotations and job_status's publish default (#278)", () => {
 });
 
 describe("http auth + url safety", () => {
+  it("answers a health check, and refuses a wrong path, a body that is not JSON and one over 1 MB by status", async () => {
+    const noService = () => {
+      throw new Error("no call may reach the service");
+    };
+    const http = serveHttp({ port: 0, host: "127.0.0.1", baseUrl: "https://body.test", fetch: noService, log: () => {} });
+    try {
+      await new Promise((r) => (http.listening ? r() : http.once("listening", r)));
+      const base = `http://127.0.0.1:${http.address().port}`;
+      const headers = { authorization: "Bearer is_sk_t", "content-type": "application/json" };
+      const post = async (body) => {
+        const res = await fetch(`${base}/mcp`, { method: "POST", headers, body });
+        return [res.status, (await res.json()).error];
+      };
+      expect(await (await fetch(`${base}/healthz`)).json()).toMatchObject({ status: "UP" });
+      expect((await fetch(`${base}/other`)).status).toBe(404);
+      expect(await post("{not json")).toEqual([400, { code: "invalid_param", message: "invalid JSON", retryable: false }]);
+      expect(await post(JSON.stringify({ pad: "x".repeat((1 << 20) + 1) }))).toEqual([
+        413,
+        { code: "invalid_param", message: "body too large", retryable: false }
+      ]);
+    } finally {
+      await new Promise((r) => http.close(r));
+    }
+  });
   it("accepts ApiKey and Bearer schemes", () => {
     expect(apiKeyFrom({ headers: { authorization: "ApiKey is_sk_1" } })).toBe("is_sk_1");
     expect(apiKeyFrom({ headers: { authorization: "Bearer is_sk_2" } })).toBe("is_sk_2");
@@ -1895,7 +1928,9 @@ describe("http auth + url safety", () => {
   it("classifies private ranges and resolves hostnames before fetching", async () => {
     for (const ip of ["10.1.2.3", "127.0.0.1", "169.254.169.254", "172.16.0.1", "192.168.1.1", "100.64.0.1", "::1", "fd00::1"])
       expect(isPrivateAddress(ip)).toBe(true);
-    for (const ip of ["8.8.8.8", "104.16.0.1", "2606:4700::1"]) expect(isPrivateAddress(ip)).toBe(false);
+    // multicast, broadcast, and IPv6's discard-only block
+    for (const ip of ["224.0.0.1", "255.255.255.255", "100::1"]) expect(isPrivateAddress(ip), ip).toBe(true);
+    for (const ip of ["8.8.8.8", "104.16.0.1", "2606:4700::1", "100:0:0:1::1"]) expect(isPrivateAddress(ip), ip).toBe(false);
     const resolver = async () => [{ address: "10.43.0.1" }];
     await expect(assertPublicUrl("https://evil.example/x.png", resolver)).rejects.toThrow(/private/);
     await expect(assertPublicUrl("ftp://x/y", resolver)).rejects.toThrow(/http/);
