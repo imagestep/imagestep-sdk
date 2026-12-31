@@ -4,6 +4,15 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/),
 and before 1.0 a minor version may change the interface.
 
+## 0.3.0 — 2027-01-01
+
+### Removed
+
+- **Breaking:** the `imagestep template` group, `imagestep image render`, and `--template-id`, `--items` and `--type render`
+  on `jobs submit` and `jobs estimate`. The API dropped template rendering on 2027-01-01, earlier than the 2027-04-15 it had
+  been announced for, and nothing replaces it: https://imagestep.dev/docs/changelog#2027-01-01-render-template. `jobs list`,
+  `jobs get` and `jobs outputs` still read the render jobs an account has.
+
 ## 0.2.0 — 2026-12-31
 
 ### Changed

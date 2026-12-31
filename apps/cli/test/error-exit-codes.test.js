@@ -96,12 +96,13 @@ describe("a refused request", () => {
     expect(result.stderr).toContain("request id: req_test");
   });
 
-  it("the binary lane's refusal reads the same: `image render` names the code and the parameter", async () => {
-    answer(422, { error: { code: "invalid_param", message: "no such variable", retryable: false, param: "data" } });
-    const result = await cli(["image", "render", "--template", "og", "--data", "{}", "--out", "/nonexistent/og.png"]);
+  it("the binary lane's refusal: `image metadata` names the file, the reason and the request id, exit 3", async () => {
+    answer(422, { error: { code: "invalid_param", message: "not an image", retryable: false, param: "file" } });
+    const file = fileURLToPath(new URL("./fixtures/sample.webp", import.meta.url));
+    const result = await cli(["image", "metadata", file]);
     expect(result.code).toBe(3);
-    expect(result.stderr).toContain("422 invalid_param: no such variable");
-    expect(result.stderr).toContain("parameter: data");
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain(`${file}: not an image (request id req_test)`);
   });
 });
 

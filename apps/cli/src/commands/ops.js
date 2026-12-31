@@ -111,8 +111,6 @@ export function exampleCommand(example) {
     example.prompt ? `-p ${shellArg(example.prompt)}` : null,
     example.count ? `--count ${example.count}` : null,
     example.parameters ? `--params ${shellArg(example.parameters)}` : null,
-    example.templateId ? `--template-id ${example.templateId}` : null,
-    example.items ? `--items ${shellArg(example.items)}` : null,
     "--wait"
   ]
     .filter(Boolean)

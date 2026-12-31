@@ -197,7 +197,7 @@ export interface paths {
          *     DO NOT USE WHEN:
          *     - Listing the assets in a collection → use GET /api/v1/assets?collection=
          */
-        get: operations["list_6"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -546,7 +546,7 @@ export interface paths {
          * Your own reports
          * @description Everything this account has submitted, newest first, a page at a time. Yours only; there is no cross-account read.
          */
-        get: operations["list_4"];
+        get: operations["list_3"];
         put?: never;
         /**
          * Report something ImageStep could not do
@@ -603,41 +603,6 @@ export interface paths {
          *     - The image is already an asset → GET /api/v1/assets/{id} already has this
          */
         post: operations["metadata"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/images/render": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Render one template row synchronously
-         * @deprecated
-         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-         *
-         *     A template plus ONE row of data becomes one PNG, returned directly. Nothing is
-         *     stored: no job, no asset, no public URL.
-         *
-         *     `templateId` accepts `id@version` to pin a version, exactly as the job form does.
-         *
-         *     LIMITS: 20 s of wall clock (`503`, `deadline_exceeded`). It shares the synchronous lane's 4 calls in flight per account (`429 rate_limited`, `Retry-After: 1`), and a success counts one against the processing allowance — past it, paid from the balance (`402 insufficient_credit` when it cannot be). No `Idempotency-Key`: send it again.
-         *
-         *     USE THIS WHEN:
-         *     - You want one image from one row of data, right now
-         *
-         *     DO NOT USE WHEN:
-         *     - You have many rows → POST /api/v1/jobs {"op":"render_template", "items":[…]}
-         *     - You want an asset id or a permanent URL → the job form
-         */
-        post: operations["render"];
         delete?: never;
         options?: never;
         head?: never;
@@ -719,7 +684,7 @@ export interface paths {
          *     - You have the job's id → `GET /api/v1/jobs/{id}`
          *     - You only need how many → `GET /api/v1/jobs/counts`
          */
-        get: operations["list_3"];
+        get: operations["list_2"];
         put?: never;
         /**
          * Submit a new job
@@ -759,7 +724,7 @@ export interface paths {
          *     how many: `imageCount` on a dry run stands for that many more `assetIds` — the price depends on the
          *     op, model, parameters and count, never on the pixels — and the submit after the upload names them.
          *
-         *     **Past the processing allowance** a deterministic job (a pass over assets, a render, a chain's
+         *     **Past the processing allowance** a deterministic job (a pass over assets, a chain's
          *     passes) is not refused: each run past it is paid from your balance at the plan's `overageCredits`
          *     (`GET /api/v1/ops`), held with the job and charged for the runs it hands out. Only a balance that
          *     cannot cover them refuses the submit — `402 insufficient_credit`, like an AI job.
@@ -981,7 +946,7 @@ export interface paths {
          *     - Building a tool list or an operation dropdown
          *     - Checking a request's parameters before submitting it
          */
-        get: operations["list_5"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1002,7 +967,7 @@ export interface paths {
          * @description The catalogue entry of one op, as `GET /api/v1/ops` lists it: its parameters, its price, an example
          *     request and its synchronous endpoint. Answers without a credential.
          */
-        get: operations["get_3"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1038,7 +1003,7 @@ export interface paths {
          *
          *     FILTER: omit for both, `builtin` for the shipped ones only, `user` for your own only.
          */
-        get: operations["list_2"];
+        get: operations["list_1"];
         put?: never;
         /**
          * Create a preset
@@ -1059,7 +1024,7 @@ export interface paths {
          *
          *     CONSISTENCY (subjects): each subject is `{name, referenceAssetIds, descriptor}`. The images ride along on the generate / edit step and pin the geometry; the descriptor expands into its prompt wherever you write `{{subject.<name>}}` (/docs/presets). At most 4 subjects and 4 images across all of them, each your own and `DONE`; a subject with no images is refused. A name is a handle (`[a-z0-9][a-z0-9_-]{0,39}`, unique in the preset), a descriptor at most 300 characters.
          */
-        post: operations["create_2"];
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1083,7 +1048,7 @@ export interface paths {
          *     plus `usage` over every version. An earlier version comes back with its own steps, subjects and
          *     `updatedAt` (when that version was saved) and without history.
          */
-        get: operations["get_2"];
+        get: operations["get_1"];
         /**
          * Update a preset — a new version when its steps or subjects change
          * @description Send only what changes: the body is merged over the current preset, and a field it leaves out
@@ -1097,13 +1062,13 @@ export interface paths {
          *     DO NOT USE WHEN:
          *     - Changing a built-in (403) → GET it and POST its steps as your own
          */
-        put: operations["update_2"];
+        put: operations["update_1"];
         post?: never;
         /**
          * Delete a preset
          * @description Deletes the preset and every version of it; every `slug@N` a caller holds answers `404 preset_not_found` from then on. A job that already ran keeps its own copy of what it ran. Built-ins are 403.
          */
-        delete: operations["delete_2"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1168,145 +1133,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List templates
-         * @deprecated
-         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-         *
-         *     Built-in templates first, then the caller's own, most recently updated first, a page at a time.
-         *     Each row is the current version without its html and css — read one with
-         *     GET /api/v1/templates/{id}, which is also the document POST /api/v1/templates/import takes back.
-         *
-         *     FILTER: omit for both, `builtin` for the shipped ones only, `user` for your own only.
-         */
-        get: operations["list_1"];
-        put?: never;
-        /**
-         * Create a template
-         * @deprecated
-         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-         *
-         *     Creates version 1 and answers `201` with it. `name`, `html`, `width` and `height` are required. `html` ≤ 256 KB and `css` ≤ 128 KB (UTF-8 bytes), `width` / `height` 1–4096 px; anything outside is `400 invalid_param` naming the field. `variables` defaults to the `{{ … }}` names found in the html and css. Each account may own at most 200 templates (`422 resource_limit_exceeded`).
-         *
-         *     Rendering is `POST /api/v1/jobs {"op": "render_template", "templateId": …, "items": [...]}`, or one row now with `POST /api/v1/images/render`.
-         */
-        post: operations["create_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/templates/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a template (or one frozen version of it)
-         * @deprecated
-         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-         *
-         *     `{id}` is a template id (or your own slug) for the current version, or `{id}@{version}` for one
-         *     specific version — the same spelling `render_template` accepts as `templateId`, so what a job
-         *     rendered with can always be read back. Built-ins have exactly one version.
-         *
-         *     An earlier version comes back as a document whose `id` is `{id}@{version}`, without `slug`,
-         *     `description` or `updatedAt` — those belong to the template, not to a version of it.
-         */
-        get: operations["get_1"];
-        /**
-         * Update a template (new version)
-         * @deprecated
-         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-         *
-         *     Send only what changes: the body is merged over the current version, and a field it leaves out
-         *     keeps its value (`{"width": 1080, "height": 1080}` is a whole update); `""` empties `css` or
-         *     `description`. `variables`, when not sent, stay as they are unless `html` or `css` changes, and
-         *     are then derived from the new markup. Same limits as create. Never edits in place: the template
-         *     moves to `version + 1` — every PUT does, a rename included — and the previous bytes stay readable
-         *     as `{id}@{version}`, so a job or automation that pinned a version keeps rendering exactly that.
-         *     Built-in ids are 403; to start from one, create your own with its html.
-         */
-        put: operations["update_1"];
-        post?: never;
-        /**
-         * Delete a template
-         * @deprecated
-         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-         *
-         *     Deletes the template and every version of it. A render job already rendering keeps the bytes it was handed; one still queued behind the account's other jobs fails unstarted (`invalid_state`). Built-in ids are 403.
-         */
-        delete: operations["delete_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/templates/{id}/versions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List a template's versions
-         * @deprecated
-         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-         *
-         *     Every version ever saved, newest first, each as a full document — html and css included — whose
-         *     `id` is `{id}@{version}` and which has no `slug`, `description` or `updatedAt`. Not paged: a
-         *     template's history is one answer. A built-in answers with its one current document.
-         */
-        get: operations["versions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/templates/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Import templates
-         * @deprecated
-         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-         *
-         *     Takes a list of template documents — what GET /api/v1/templates/{id} returns, one per template —
-         *     and creates each as a new template at version 1: history and slug are not carried over (the slug
-         *     is made from the name, with a numeric suffix when it is taken). The list rows of
-         *     GET /api/v1/templates carry no html, so they are not an export.
-         *
-         *     Each entry is checked like a create; one that fails is reported in `errors` and the rest still
-         *     land, so a `201` can carry refusals — read `errors`.
-         *     The whole import is refused (`422 resource_limit_exceeded`) if it would take the account past 200 templates.
-         */
-        post: operations["importTemplates"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/usage": {
         parameters: {
             query?: never;
@@ -1321,7 +1147,7 @@ export interface paths {
          *
          *     - `jobs` — jobs created in the window
          *     - `credits` and `items` — what those jobs were charged and how many of their items settled, so far
-         *     - `sync` — synchronous calls (`/images/transform`, `/images/render`) that succeeded and so cost an op from the allowance; never counted in `jobs`. `/images/metadata` is free and not counted
+         *     - `sync` — synchronous calls (`/images/transform`) that succeeded and so cost an op from the allowance; never counted in `jobs`. `/images/metadata` is free and not counted
          *
          *     A job submitted as a raw `type` groups under that type; a console session, which has no key, groups
          *     under `console`. Days are UTC. Usage lives as long as the job records it comes from, so a window
@@ -1697,31 +1523,6 @@ export interface components {
         ApiResponseBatchImportResultDTOPresetData: {
             /** @description The response data payload */
             data: components["schemas"]["BatchImportResultDTOPresetData"];
-            /** @description Structured error; present exactly when the request failed */
-            error?: components["schemas"]["ApiError"];
-            /**
-             * @description Human-readable message about the response
-             * @example Operation completed successfully
-             */
-            message?: string;
-            /** @description Pagination metadata for list responses */
-            meta?: components["schemas"]["PageMeta"];
-            /**
-             * @description Indicates if the request was successful
-             * @example true
-             */
-            success: boolean;
-            /**
-             * Format: date-time
-             * @description Timestamp when the response was generated
-             * @example 2024-01-15T10:30:45.123Z
-             */
-            timestamp?: string;
-        };
-        /** @description Standard API response wrapper containing status, message, data and timestamp */
-        ApiResponseBatchImportResultDTOTemplateData: {
-            /** @description The response data payload */
-            data: components["schemas"]["BatchImportResultDTOTemplateData"];
             /** @description Structured error; present exactly when the request failed */
             error?: components["schemas"]["ApiError"];
             /**
@@ -2194,56 +1995,6 @@ export interface components {
             timestamp?: string;
         };
         /** @description Standard API response wrapper containing status, message, data and timestamp */
-        ApiResponseListTemplateData: {
-            /** @description The response data payload */
-            data: components["schemas"]["TemplateData"][];
-            /** @description Structured error; present exactly when the request failed */
-            error?: components["schemas"]["ApiError"];
-            /**
-             * @description Human-readable message about the response
-             * @example Operation completed successfully
-             */
-            message?: string;
-            /** @description Pagination metadata for list responses */
-            meta?: components["schemas"]["PageMeta"];
-            /**
-             * @description Indicates if the request was successful
-             * @example true
-             */
-            success: boolean;
-            /**
-             * Format: date-time
-             * @description Timestamp when the response was generated
-             * @example 2024-01-15T10:30:45.123Z
-             */
-            timestamp?: string;
-        };
-        /** @description Standard API response wrapper containing status, message, data and timestamp */
-        ApiResponseListTemplateSummary: {
-            /** @description The response data payload */
-            data: components["schemas"]["TemplateSummary"][];
-            /** @description Structured error; present exactly when the request failed */
-            error?: components["schemas"]["ApiError"];
-            /**
-             * @description Human-readable message about the response
-             * @example Operation completed successfully
-             */
-            message?: string;
-            /** @description Pagination metadata for list responses */
-            meta?: components["schemas"]["PageMeta"];
-            /**
-             * @description Indicates if the request was successful
-             * @example true
-             */
-            success: boolean;
-            /**
-             * Format: date-time
-             * @description Timestamp when the response was generated
-             * @example 2024-01-15T10:30:45.123Z
-             */
-            timestamp?: string;
-        };
-        /** @description Standard API response wrapper containing status, message, data and timestamp */
         ApiResponseListWebhookDeliverySummary: {
             /** @description The response data payload */
             data: components["schemas"]["WebhookDeliverySummary"][];
@@ -2372,31 +2123,6 @@ export interface components {
         ApiResponseSyncUrlResult: {
             /** @description The response data payload */
             data: components["schemas"]["SyncUrlResult"];
-            /** @description Structured error; present exactly when the request failed */
-            error?: components["schemas"]["ApiError"];
-            /**
-             * @description Human-readable message about the response
-             * @example Operation completed successfully
-             */
-            message?: string;
-            /** @description Pagination metadata for list responses */
-            meta?: components["schemas"]["PageMeta"];
-            /**
-             * @description Indicates if the request was successful
-             * @example true
-             */
-            success: boolean;
-            /**
-             * Format: date-time
-             * @description Timestamp when the response was generated
-             * @example 2024-01-15T10:30:45.123Z
-             */
-            timestamp?: string;
-        };
-        /** @description Standard API response wrapper containing status, message, data and timestamp */
-        ApiResponseTemplateData: {
-            /** @description The response data payload */
-            data: components["schemas"]["TemplateData"];
             /** @description Structured error; present exactly when the request failed */
             error?: components["schemas"]["ApiError"];
             /**
@@ -2804,18 +2530,6 @@ export interface components {
         BatchImportResultDTOPresetData: {
             /** @description The created resources, as saved, in the order sent */
             data?: components["schemas"]["PresetData"][];
-            /** @description One per refused entry, in the order sent: its `index` in what you sent, and why — the fields of an `ItemError` (imagestep#755). Absent when every entry landed. */
-            failures?: components["schemas"]["ImportFailure"][];
-            /**
-             * Format: int32
-             * @description How many entries were created — the length of `data`
-             */
-            importedCount: number;
-        };
-        /** @description What an import did: the entries that landed, and one failure for each that did not */
-        BatchImportResultDTOTemplateData: {
-            /** @description The created resources, as saved, in the order sent */
-            data?: components["schemas"]["TemplateData"][];
             /** @description One per refused entry, in the order sent: its `index` in what you sent, and why — the fields of an `ItemError` (imagestep#755). Absent when every entry landed. */
             failures?: components["schemas"]["ImportFailure"][];
             /**
@@ -3400,7 +3114,7 @@ export interface components {
             presetVersion?: number;
             /**
              * Format: int64
-             * @description Deterministic-op quota left this period (process / render items), never below zero; -1 when the plan sets no ceiling. Runs your running jobs have claimed are already taken out. Runs past it are paid from your balance — `overageRuns` · `overageCredits`. Absent for AI jobs, which are priced in credits.
+             * @description Deterministic-op quota left this period (process items), never below zero; -1 when the plan sets no ceiling. Runs your running jobs have claimed are already taken out. Runs past it are paid from your balance — `overageRuns` · `overageCredits`. Absent for AI jobs, which are priced in credits.
              * @example 190
              */
             processCountLeft?: number;
@@ -3417,22 +3131,6 @@ export interface components {
             /** @description Whether a submit would be admitted: the balance, plus the one top-up an enabled auto top-up may overdraw, less what your running jobs already hold, covers the estimate. False does NOT mean the request is invalid — it means submitting it now would return insufficient_credit. */
             sufficientCredit: boolean;
             /**
-             * @description `render` only: the template the call named, by id
-             * @example builtin-template-og-image
-             */
-            templateId?: string;
-            /**
-             * @description `render` only: that template's name
-             * @example OG image
-             */
-            templateName?: string;
-            /**
-             * Format: int32
-             * @description `render` only: the version of the template the job would render — the one `id@version` pinned, or the current one
-             * @example 1
-             */
-            templateVersion?: number;
-            /**
              * Format: int32
              * @description Number of items the job would have
              * @example 12
@@ -3443,7 +3141,7 @@ export interface components {
              * @example ai-generate
              * @enum {string}
              */
-            type?: "ai-generate" | "ai-edit" | "parse" | "process" | "render" | "chain";
+            type?: "ai-generate" | "ai-edit" | "parse" | "process" | "chain";
             /** @description What the steps say that is legal, will run, and is probably not what was meant — a shadowed output format, a step the one before it already did. Advisory: a warning never stops a submit, and an empty list is left out. What cannot run at all is a 400 invalid_param here instead, naming the step. And what is happening to a model the job runs on: `model_deprecated` while it is being retired, `model_replaced` once it runs as its successor, each with `details` (the day it switches, the successor, its price an item at these parameters). */
             warnings?: components["schemas"]["StepWarning"][];
         };
@@ -3686,7 +3384,7 @@ export interface components {
         };
         /** @description What to run and on what: one of `op`, `presetId` or `steps` (or a raw `type`), the inputs, and where the outputs go. The same body prices it with `?dryRun=true`. */
         JobRequest: {
-            /** @description Your assets to run on — one item per id, times the `variants`. Required unless the op reads no image (`requiresAssets: false` in GET /api/v1/ops) or the job is a render. Every id must be yours: one that is not is `404 asset_not_found`, before anything is created. */
+            /** @description Your assets to run on — one item per id, times the `variants`. Required unless the op reads no image (`requiresAssets: false` in GET /api/v1/ops) . Every id must be yours: one that is not is `404 asset_not_found`, before anything is created. */
             assetIds?: string[];
             /**
              * @description Collection to put the output assets in (optional; at most 200 characters, and names starting with job: are reserved). Without one, an output made from an asset is in that asset's collection.
@@ -3701,23 +3399,10 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Dry run only (`?dryRun=true`): images you have not stored yet, priced as that many more `assetIds` — one item each, times the `variants` — so the price can be asked before anything is uploaded. Beside `assetIds` it adds to them, and those are still checked. A submit needs the images themselves as `assetIds`: without `dryRun`, or on a job that reads no image (a render), it is `400 invalid_param`. At most 10000 together with `assetIds`.
+             * @description Dry run only (`?dryRun=true`): images you have not stored yet, priced as that many more `assetIds` — one item each, times the `variants` — so the price can be asked before anything is uploaded. Beside `assetIds` it adds to them, and those are still checked. A submit needs the images themselves as `assetIds`: without `dryRun` it is `400 invalid_param`. At most 10000 together with `assetIds`.
              * @example 20
              */
             imageCount?: number;
-            /**
-             * @deprecated
-             * @description render_template: one object of template variables per output image (≤ 500). May also be given as `parameters.items`. Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-             * @example [
-             *       {
-             *         "site": "imagestep.dev",
-             *         "title": "Hello"
-             *       }
-             *     ]
-             */
-            items?: {
-                [key: string]: unknown;
-            }[];
             /** @description The model an AI op runs on — an id from GET /api/v1/ai-models whose `categories` include the op's `modelCategory`; any other is `400 invalid_param` with the ones that fit in `details.allowed`. Absent, the op's `defaultModel`. With a preset it overrides the preset's one AI step. */
             model?: string;
             /**
@@ -3749,18 +3434,12 @@ export interface components {
             /** @description With `steps` only: the subjects a preset stores — reference images plus the locked words, applied to every `generate` / `edit` step, with `{{subject.<name>}}` in a prompt expanding to the descriptor. Checked as a preset's are (your own DONE assets, at most 4 subjects, and a generate or edit step to read them). The job records them. */
             subjects?: components["schemas"]["Subject"][];
             /**
-             * @deprecated
-             * @description render_template: the template to render — an id, or `id@version` to pin one version. May also be given as `parameters.templateId`. Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-             * @example builtin-template-og-image
-             */
-            templateId?: string;
-            /**
              * @description Job type. `chain` is what several segments run as — a preset's or inline `steps` — and is derived from them; asked for on its own it is refused.
              * @example ai-generate
              * @enum {string}
              */
-            type?: "ai-generate" | "ai-edit" | "parse" | "process" | "render" | "chain";
-            /** @description Run the op once per entry, producing one asset each — the whole set of social sizes from one call. Each entry is {name, parameters}; the parameters are merged over the top-level ones, and each name must be distinct (it is added to the output's name). Deterministic ops only — beside an AI op, `render_template` or a preset it is `400 invalid_param`; at most 20. */
+            type?: "ai-generate" | "ai-edit" | "parse" | "process" | "chain";
+            /** @description Run the op once per entry, producing one asset each — the whole set of social sizes from one call. Each entry is {name, parameters}; the parameters are merged over the top-level ones, and each name must be distinct (it is added to the output's name). Deterministic ops only — beside an AI op or a preset it is `400 invalid_param`; at most 20. */
             variants?: {
                 [key: string]: unknown;
             }[];
@@ -4367,18 +4046,6 @@ export interface components {
              */
             to: string;
         };
-        /** @description One template and one row of data */
-        RenderRequest: {
-            /** @description The row: variable name → value. `{{ name }}` is filled HTML-escaped, `{{{ name }}}` raw, `a.b` reads nested data; a name the row does not carry renders as nothing. */
-            data?: {
-                [key: string]: unknown;
-            };
-            /**
-             * @description Template id, your own slug, or either with `@version` to pin one version
-             * @example builtin-template-og-image
-             */
-            templateId: string;
-        };
         /** @description Request object for staging file upload */
         StageUploadRequest: {
             /**
@@ -4538,108 +4205,6 @@ export interface components {
             /**
              * Format: int32
              * @description The result's pixel width, when the worker reported it
-             */
-            width?: number;
-        };
-        /**
-         * @description HTML/CSS render template with {{ var }} placeholders; the input of the render_template op
-         * @example {
-         *       "css": "main{display:grid;place-items:center;height:100%;font-family:system-ui}",
-         *       "height": 1350,
-         *       "html": "<main><blockquote>{{ quote }}</blockquote><cite>{{ author }}</cite></main>",
-         *       "name": "Quote card",
-         *       "variables": [
-         *         "quote",
-         *         "author"
-         *       ],
-         *       "width": 1080
-         *     }
-         */
-        TemplateData: {
-            /** @description Whether this is a built-in template (read-only; PUT and DELETE are 403) */
-            readonly builtIn?: boolean;
-            /**
-             * Format: date-time
-             * @description When the template — or, read as `id@version`, that version — was created
-             */
-            readonly createdAt?: string;
-            /** @description Stylesheet (≤ 128 KB as UTF-8). Like the html, it loads nothing but `data:` URIs and this product's own asset host; any other `@import` or `url()` is blocked at render time. */
-            css?: string;
-            /** @description Free text for people; not rendered. `""` on a PUT empties it. */
-            description?: string;
-            /**
-             * Format: int32
-             * @description Viewport / output height in px (required on create; 1–4096)
-             * @example 1080
-             */
-            height?: number;
-            /** @description Body HTML (required on create; ≤ 256 KB as UTF-8). Scripts never run; every request it makes is blocked at render time except `data:` URIs and this product's own asset host. */
-            html?: string;
-            /** @description Template id (`tpl_…`; a built-in's is `builtin-template-…`). A version read by `id@version` carries that spelling here. */
-            readonly id?: string;
-            /**
-             * @description Display name (required on create; at most 200 characters)
-             * @example Quote card
-             */
-            name?: string;
-            /** @description URL-safe handle, unique per account: lowercase letters, digits and hyphens. Generated from the name when omitted; one you send must be free. `builtin-` is reserved. */
-            slug?: string;
-            /**
-             * Format: date-time
-             * @description When the current version was saved; absent on a version read as `id@version`
-             */
-            readonly updatedAt?: string;
-            /** @description Placeholder names (at most 100, each letters, digits, `_` and `.`). Derived from the html/css when omitted. A render fills `{{ name }}` HTML-escaped and `{{{ name }}}` raw; a name the row does not carry renders as nothing. */
-            variables?: string[];
-            /**
-             * Format: int32
-             * @description Current version; every PUT increments it and keeps the old one readable as `id@version`
-             */
-            readonly version?: number;
-            /**
-             * Format: int32
-             * @description Viewport / output width in px (required on create; 1–4096)
-             * @example 1080
-             */
-            width?: number;
-        };
-        /** @description A template as it is listed: everything but its html and css, which GET /api/v1/templates/{id} returns */
-        TemplateSummary: {
-            /** @description Whether this is a built-in template (read-only) */
-            builtIn?: boolean;
-            /**
-             * Format: date-time
-             * @description When the template was created
-             */
-            createdAt?: string;
-            /** @description Free text for people */
-            description?: string;
-            /**
-             * Format: int32
-             * @description Output height in px
-             */
-            height?: number;
-            /** @description Template id (`tpl_…`, or `builtin-template-…`); `id@version` addresses one frozen version */
-            id: string;
-            /** @description Display name */
-            name?: string;
-            /** @description URL-safe slug */
-            slug?: string;
-            /**
-             * Format: date-time
-             * @description When its current version was saved — the order your own rows are listed in
-             */
-            updatedAt?: string;
-            /** @description Placeholder names a render fills in */
-            variables?: string[];
-            /**
-             * Format: int32
-             * @description Current version
-             */
-            version?: number;
-            /**
-             * Format: int32
-             * @description Output width in px
              */
             width?: number;
         };
@@ -5316,7 +4881,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_5: {
         parameters: {
             query?: {
                 /** @description The meta.nextCursor of the previous page: the rows after it, read without counting — the way to walk a long listing. Send it unchanged, with the same filters; it cannot be combined with page */
@@ -6305,7 +5870,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_3: {
         parameters: {
             query?: {
                 /** @description The meta.nextCursor of the previous page: the rows after it, read without counting — the way to walk a long listing. Send it unchanged, with the same filters; it cannot be combined with page */
@@ -6609,113 +6174,6 @@ export interface operations {
             };
         };
     };
-    render: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RenderRequest"];
-            };
-        };
-        responses: {
-            /** @description The PNG, at the template's `width` × `height`, with `X-ImageStep-Duration-Ms` */
-            200: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "image/png": string;
-                };
-            };
-            /** @description `invalid_param` on `templateId` — missing, an `@version` that is not a positive number, or a template Chromium could not load (not retryable, as in a batch) */
-            400: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `not_found` on `templateId` — no such template or version, or it is not yours */
-            404: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Rate limited — `error.code` is `rate_limited` and `retryable` is true. `Retry-After` says how many seconds to wait. */
-            429: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description Seconds to wait before retrying */
-                    "Retry-After"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /**
-             * @description `provider_unavailable`, retryable, with `Retry-After` — `details.reason` says which:
-             *     - `capacity` — this node, or the render worker, is full
-             *     - `deadline_exceeded` — the render took longer than the deadline
-             *     - `worker_unreachable` — no render worker answered
-             */
-            503: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     transform: {
         parameters: {
             query?: {
@@ -6884,7 +6342,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_2: {
         parameters: {
             query?: {
                 /**
@@ -7074,7 +6532,7 @@ export interface operations {
                 };
             };
             /**
-             * @description - `invalid_param` on the field at fault, before any credit is touched: an unknown `op` or one that is not a job, a parameter outside the op's contract (`parameters.<name>`), a `model` that does not run the op (`details.allowed` lists those that do), a step that cannot run (`steps[i]…`), something sent beside `steps` (or `subjects` without it), an override a preset has no one step for, a blank id in `assetIds` (`details.index`), a `collection` name that breaks its rules, `count` outside 1–10, more `assetIds` / `variants` / `items` than a job takes, `imageCount` without `dryRun` or on a render, or the removed `mode`
+             * @description - `invalid_param` on the field at fault, before any credit is touched: an unknown `op` or one that is not a job, a parameter outside the op's contract (`parameters.<name>`), a `model` that does not run the op (`details.allowed` lists those that do), a step that cannot run (`steps[i]…`), something sent beside `steps` (or `subjects` without it), an override a preset has no one step for, a blank id in `assetIds` (`details.index`), a `collection` name that breaks its rules, `count` outside 1–10, more `assetIds` / `variants` than a job takes, `imageCount` without `dryRun`, or the removed `mode`
              *     - `invalid_state` — an overlay's layer asset has not finished uploading
              */
             400: {
@@ -7113,7 +6571,7 @@ export interface operations {
             /**
              * @description - `asset_not_found` on `assetIds` — an id that is not one of your assets; `details.missing` lists every one
              *     - `preset_not_found` — no such preset of yours, or no such version of it
-             *     - `not_found` — the `templateId` of a render, or an overlay's layer asset, does not exist
+             *     - `not_found` — an overlay's layer asset does not exist
              */
             404: {
                 headers: {
@@ -7702,7 +7160,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -7749,7 +7207,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -7819,7 +7277,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_1: {
         parameters: {
             query?: {
                 /** @description Filter by source: 'builtin' or 'user'. Omit to return all. */
@@ -7888,7 +7346,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_1: {
         parameters: {
             query?: never;
             header?: {
@@ -7927,7 +7385,7 @@ export interface operations {
              * @description - `invalid_param` on `name` — missing or blank
              *     - `invalid_param` on `steps` — no steps
              *     - `invalid_param` on `steps[i]` — a step with both or neither of `op` / `operation`
-             *     - `invalid_param` on `steps[i].op` — an unknown op, or one that is not a step (`read_metadata`, `render_template`)
+             *     - `invalid_param` on `steps[i].op` — an unknown op, or one that is not a step (`read_metadata`)
              *     - `invalid_param` on `steps[i].op` — an op that answers with JSON (`analyze`) anywhere but last: nothing after it has an image
              *     - `invalid_param` on `steps[i].op` — an op that takes no input image (`generate`) in a preset of more than one segment
              *     - `invalid_param` on `steps[i].parameters.<name>` — a parameter outside the op's contract
@@ -8008,7 +7466,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_1: {
         parameters: {
             query?: {
                 /** @description Read an earlier version (1 … current); the same as `slug@N` */
@@ -8098,7 +7556,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_1: {
         parameters: {
             query?: never;
             header?: {
@@ -8246,7 +7704,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: {
@@ -8563,684 +8021,6 @@ export interface operations {
                 };
             };
             /** @description `resource_limit_exceeded` — the entries would take the account past 1000 presets; nothing was imported */
-            422: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Rate limited — `error.code` is `rate_limited` and `retryable` is true. `Retry-After` says how many seconds to wait. */
-            429: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description Seconds to wait before retrying */
-                    "Retry-After"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_1: {
-        parameters: {
-            query?: {
-                /** @description The meta.nextCursor of the previous page: the rows after it, read without counting — the way to walk a long listing. Send it unchanged, with the same filters; it cannot be combined with page */
-                cursor?: string;
-                /** @description 'builtin' or 'user'; omit for both */
-                filter?: "builtin" | "user";
-                /** @description Page number (0-indexed). Leave it out when you send cursor */
-                page?: number;
-                /** @description Items per page (max 100; out of range is clamped) */
-                perPage?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of templates; `meta` says whether there is another */
-            200: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListTemplateSummary"];
-                };
-            };
-            /**
-             * @description - `invalid_param` — `filter` is neither `builtin` nor `user`
-             *     - `invalid_param` on `cursor` — not a cursor this listing issued, or sent with `page`
-             */
-            400: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Rate limited — `error.code` is `rate_limited` and `retryable` is true. `Retry-After` says how many seconds to wait. */
-            429: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description Seconds to wait before retrying */
-                    "Retry-After"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    create_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Optional. A client-generated unique key (typically a UUID). Same key + the same request (method, path, query string and body) replays the first response verbatim with `Idempotency-Replayed: true`, without executing again. Same key + a different one returns 409 `idempotency_key_reuse`. A repeat that arrives while the first is still running returns 409 `request_in_progress`, which is retryable. Keys are retained 24 hours. At most 255 characters; a longer one is a 400 `invalid_param` with `param: "Idempotency-Key"`. */
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TemplateData"];
-            };
-        };
-        responses: {
-            /** @description The template, at version 1 */
-            201: {
-                headers: {
-                    /** @description `true` when this is the stored answer to an earlier request with the same `Idempotency-Key`, replayed without running it again; absent otherwise */
-                    "Idempotency-Replayed"?: "true";
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTemplateData"];
-                };
-            };
-            /**
-             * @description - `invalid_param` on `name` — missing, or over 200 characters
-             *     - `invalid_param` on `html` / `css` — `html` missing, or either over its limit
-             *     - `invalid_param` on `width` / `height` — missing, or outside 1–4096
-             *     - `invalid_param` on `variables` — more than 100, or a name that is not an identifier (letters, digits, `_` and `.`)
-             *     - `invalid_param` — the `slug` you sent is malformed, starts with `builtin-`, or is already one of yours
-             */
-            400: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict — `error.code` is `idempotency_key_reuse` (the key already means a different request) or `request_in_progress` (the first request under this key has not settled yet; retryable). */
-            409: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `resource_limit_exceeded` — the account already owns 200 templates */
-            422: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Rate limited — `error.code` is `rate_limited` and `retryable` is true. `Retry-After` says how many seconds to wait. */
-            429: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description Seconds to wait before retrying */
-                    "Retry-After"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Template id, slug, or id@version */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The template document */
-            200: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTemplateData"];
-                };
-            };
-            /** @description `invalid_param` on `templateId` — the `@version` is not a positive number */
-            400: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `not_found` on `templateId` — no such template or version, or it is not yours */
-            404: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Rate limited — `error.code` is `rate_limited` and `retryable` is true. `Retry-After` says how many seconds to wait. */
-            429: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description Seconds to wait before retrying */
-                    "Retry-After"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    update_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Optional. A client-generated unique key (typically a UUID). Same key + the same request (method, path, query string and body) replays the first response verbatim with `Idempotency-Replayed: true`, without executing again. Same key + a different one returns 409 `idempotency_key_reuse`. A repeat that arrives while the first is still running returns 409 `request_in_progress`, which is retryable. Keys are retained 24 hours. At most 255 characters; a longer one is a 400 `invalid_param` with `param: "Idempotency-Key"`. */
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                /** @description Template id or your own slug */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TemplateData"];
-            };
-        };
-        responses: {
-            /** @description The template, at its new version */
-            200: {
-                headers: {
-                    /** @description `true` when this is the stored answer to an earlier request with the same `Idempotency-Key`, replayed without running it again; absent otherwise */
-                    "Idempotency-Replayed"?: "true";
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTemplateData"];
-                };
-            };
-            /** @description `invalid_param` naming the field — the merged document fails a create's check (see POST /api/v1/templates), or a new `slug` is malformed, reserved or taken */
-            400: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `forbidden` — a built-in template */
-            403: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `not_found` on `templateId` — no such template, or it is not yours (a path carrying `@version` names none: a version cannot be edited) */
-            404: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict — `error.code` is `idempotency_key_reuse` (the key already means a different request) or `request_in_progress` (the first request under this key has not settled yet; retryable). */
-            409: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Rate limited — `error.code` is `rate_limited` and `retryable` is true. `Retry-After` says how many seconds to wait. */
-            429: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description Seconds to wait before retrying */
-                    "Retry-After"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    delete_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Optional. A client-generated unique key (typically a UUID). Same key + the same request (method, path, query string and body) replays the first response verbatim with `Idempotency-Replayed: true`, without executing again. Same key + a different one returns 409 `idempotency_key_reuse`. A repeat that arrives while the first is still running returns 409 `request_in_progress`, which is retryable. Keys are retained 24 hours. At most 255 characters; a longer one is a 400 `invalid_param` with `param: "Idempotency-Key"`. */
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                /** @description Template id or your own slug */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted; no body */
-            204: {
-                headers: {
-                    /** @description `true` when this is the stored answer to an earlier request with the same `Idempotency-Key`, replayed without running it again; absent otherwise */
-                    "Idempotency-Replayed"?: "true";
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `forbidden` — a built-in template */
-            403: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `not_found` on `templateId` — no such template, or it is not yours */
-            404: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict — `error.code` is `idempotency_key_reuse` (the key already means a different request) or `request_in_progress` (the first request under this key has not settled yet; retryable). */
-            409: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Rate limited — `error.code` is `rate_limited` and `retryable` is true. `Retry-After` says how many seconds to wait. */
-            429: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description Seconds to wait before retrying */
-                    "Retry-After"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    versions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Template id or your own slug — not `id@version` */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Every version, newest first */
-            200: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListTemplateData"];
-                };
-            };
-            /** @description `not_found` on `templateId` — no such template, or it is not yours */
-            404: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Rate limited — `error.code` is `rate_limited` and `retryable` is true. `Retry-After` says how many seconds to wait. */
-            429: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description Seconds to wait before retrying */
-                    "Retry-After"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    importTemplates: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Optional. A client-generated unique key (typically a UUID). Same key + the same request (method, path, query string and body) replays the first response verbatim with `Idempotency-Replayed: true`, without executing again. Same key + a different one returns 409 `idempotency_key_reuse`. A repeat that arrives while the first is still running returns 409 `request_in_progress`, which is retryable. Keys are retained 24 hours. At most 255 characters; a longer one is a 400 `invalid_param` with `param: "Idempotency-Key"`. */
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TemplateData"][];
-            };
-        };
-        responses: {
-            /** @description What landed, and one line per entry that did not */
-            201: {
-                headers: {
-                    /** @description `true` when this is the stored answer to an earlier request with the same `Idempotency-Key`, replayed without running it again; absent otherwise */
-                    "Idempotency-Replayed"?: "true";
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseBatchImportResultDTOTemplateData"];
-                };
-            };
-            /** @description `invalid_param` — the body is not a non-empty list */
-            400: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict — `error.code` is `idempotency_key_reuse` (the key already means a different request) or `request_in_progress` (the first request under this key has not settled yet; retryable). */
-            409: {
-                headers: {
-                    /** @description Requests allowed in the current window */
-                    "RateLimit-Limit"?: number;
-                    /** @description Requests left in the current window */
-                    "RateLimit-Remaining"?: number;
-                    /** @description Seconds until the window resets */
-                    "RateLimit-Reset"?: number;
-                    /** @description This request's id — echoed from your own `X-Request-Id` when you send one. Identical to `error.requestId` on a failure; quote it when reporting one. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `resource_limit_exceeded` — the entries would take the account past 200 templates; nothing was imported */
             422: {
                 headers: {
                     /** @description Requests allowed in the current window */

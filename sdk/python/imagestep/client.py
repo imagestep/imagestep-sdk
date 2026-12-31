@@ -33,7 +33,6 @@ from ._generated import (
     AssetSummary,
     BatchDeleteResultDTO,
     BatchImportResultDTOPresetData,
-    BatchImportResultDTOTemplateData,
     CollectionRenamed,
     Feedback,
     ImageMetadata,
@@ -46,8 +45,6 @@ from ._generated import (
     PageMeta,
     PresetData,
     SyncUrlResult,
-    TemplateData,
-    TemplateSummary,
     WebhookDeliverySummary,
     WebhookEndpoint,
 )
@@ -145,7 +142,7 @@ def _query(params: dict[str, Any] | None) -> str:
 
 
 def _seg(value: Any) -> str:
-    """One path segment, percent-encoded (`@` kept: `slug@version` is how a pinned preset or template is named, and it
+    """One path segment, percent-encoded (`@` kept: `slug@version` is how a pinned preset is named, and it
     is a legal segment character): an id is data, never path. Without it `assets.delete("../api-keys/self")`
     is `DELETE /api/v1/api-keys/self` once httpx normalises the dot-segments (the JS SDK encodes with
     `encodeURIComponent` for the same reason)."""
@@ -605,7 +602,6 @@ class ImageStep:
         self.assets = Assets(self)
         self.jobs = Jobs(self)
         self.presets = Presets(self)
-        self.templates = Templates(self)
         self.models = Models(self)
         self.agent = Agent(self)
         self.webhooks = Webhooks(self)
@@ -858,12 +854,6 @@ class Images(_ImagesCore):
         data, _, mime = _read_source(file, None, None)
         return self._client.request_binary_result(path, content=data, content_type=mime)
 
-    def render(self, template_id: str, data: dict[str, Any] | None = None) -> bytes | dict[str, Any]:
-        """One template row -> one PNG. A batch is a job. Deprecated: goes on 2027-04-15 (see `Templates`)."""
-        return self._client.request_binary(
-            "/api/v1/images/render", json_body={"templateId": template_id, "data": data or {}}
-        )
-
     def metadata(self, file: Any) -> ImageMetadata:
         """EXIF, GPS, dimensions, format and SHA-1. Free, and it stores nothing."""
         data, _, mime = _read_source(file, None, None)
@@ -896,8 +886,6 @@ class Ops:
         model: str | None = None,
         parameters: dict[str, Any] | None = None,
         variants: list[dict[str, Any]] | None = None,
-        template_id: str | None = None,
-        items: list[dict[str, Any]] | None = None,
         collection: str | None = None,
         retention_days: int | None = None,
         dry_run: bool = False,
@@ -909,10 +897,8 @@ class Ops:
         `jobs.wait` options) polls to completion and returns the finished job — raising
         JobFailedError if it did not complete. `dry_run=True` returns the cost estimate, and `image_count` with it prices
         images not stored yet as that many more `asset_ids` (imagestep#586). Every output is a new
-        asset: a job never overwrites the one it read (imagestep#331). `render_template` takes no assets: `template_id`
-        (an id, or `id@version`) and `items`, one dict of variables per image (imagestep#391); the op is deprecated and goes
-        on 2027-04-15."""
-        rest = {"prompt": prompt, "count": count, "model": model, "parameters": parameters, "variants": variants, "templateId": template_id, "items": items, "imageCount": image_count, "retentionDays": retention_days}
+        asset: a job never overwrites the one it read (imagestep#331)."""
+        rest = {"prompt": prompt, "count": count, "model": model, "parameters": parameters, "variants": variants, "imageCount": image_count, "retentionDays": retention_days}
         body = _run_body(op, asset_ids, collection, rest)
         if dry_run:
             return self._client.post(_jobs_path(True), body, idempotency_key=idempotency_key).data
@@ -1381,7 +1367,7 @@ class Jobs:
 
         `GET /assets?job_id=` is the same set by construction (imagestep#430): a chain's scratch images are out of
         it, and an output since deleted is simply absent instead of failing the whole call with a 404. A 500-item
-        render used to be 500 round trips, in a row; it is five. Rows are `AssetSummary` — `assets.get(id)` still
+        job used to be 500 round trips, in a row; it is five. Rows are `AssetSummary` — `assets.get(id)` still
         has the image facts, metadata and lineage. In item order when the job document names them."""
         rows = list(self._client.assets.iterate(job_id=job.get("id")))
         return _in_item_order(rows, job)
@@ -1535,53 +1521,6 @@ class Presets:
         return self._client.jobs._submit_and_wait(body, wait, idempotency_key=idempotency_key)
 
 
-class Templates:
-    """Render templates (imagestep#24 / #234): HTML/CSS with `{{ var }}` placeholders that `images.render(template_id, data)`
-    and the `render_template` op turn into PNGs. Versioned — `update` saves `version + 1` and keeps the previous one
-    readable (and renderable) as `{id}@{version}`.
-
-    Deprecated: goes on 2027-04-15, and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template"""
-
-    def __init__(self, client: ImageStep):
-        self._client = client
-
-    def list(self, filter: str | None = None, **params: Any) -> Page:
-        """One page of templates, built-ins first, then yours; `filter` is "builtin" or "user". Rows carry no `html` /
-        `css` (imagestep#497) — `get(template_id)` returns the whole document, which is what `import_` takes back."""
-        result = self._client.get(f"/api/v1/templates{_query({'filter': filter, **params})}")
-        return Page(result.data, result.meta)
-
-    def iterate(self, filter: str | None = None) -> Iterator[TemplateSummary]:
-        """Every template, a row at a time, paging as it goes. Same `filter` as `list()`."""
-        return _walk(lambda **p: self.list(filter, **p), {})
-
-    def get(self, template_id: str) -> TemplateData:
-        """A template id, your own slug, or `id@version` for one frozen version."""
-        return self._client.get(f"/api/v1/templates/{_seg(template_id)}").data
-
-    def versions(self, template_id: str) -> list[TemplateData]:
-        """Every version ever saved, newest first."""
-        return self._client.get(f"/api/v1/templates/{_seg(template_id)}/versions").data
-
-    def create(self, template: dict[str, Any]) -> TemplateData:
-        """Creates version 1 from `{name, html, css?, width, height, variables?}`."""
-        return self._client.post("/api/v1/templates", template).data
-
-    def update(self, template_id: str, template: dict[str, Any]) -> TemplateData:
-        """Saves a new version from only what changes — the service merges the body over the current one. The previous
-        version stays readable as `{id}@{version}`."""
-        return self._client.put(f"/api/v1/templates/{_seg(template_id)}", template).data
-
-    def delete(self, template_id: str) -> None:
-        """Deletes the template and every version of it."""
-        self._client.delete(f"/api/v1/templates/{_seg(template_id)}")
-
-    def import_(self, templates: list[dict[str, Any]]) -> BatchImportResultDTOTemplateData:
-        """Takes template documents — what `get()` returns — and creates each as version 1 (`import` is a Python
-        keyword)."""
-        return self._client.post("/api/v1/templates/import", templates).data
-
-
 class Models:
     """The model catalogue with prices: `mode` is "ai_image" (the default) or "analyze"."""
 
@@ -1677,7 +1616,6 @@ class AsyncImageStep:
         self.assets = AsyncAssets(self)
         self.jobs = AsyncJobs(self)
         self.presets = AsyncPresets(self)
-        self.templates = AsyncTemplates(self)
         self.models = AsyncModels(self)
         self.agent = AsyncAgent(self)
         self.webhooks = AsyncWebhooks(self)
@@ -1877,12 +1815,6 @@ class AsyncImages(_ImagesCore):
         data, _, mime = _read_source(file, None, None)
         return await self._client.request_binary_result(path, content=data, content_type=mime)
 
-    async def render(self, template_id: str, data: dict[str, Any] | None = None) -> bytes | dict[str, Any]:
-        """One template row -> one PNG. A batch is a job. Deprecated: goes on 2027-04-15 (see `Templates`)."""
-        return await self._client.request_binary(
-            "/api/v1/images/render", json_body={"templateId": template_id, "data": data or {}}
-        )
-
     async def metadata(self, file: Any) -> ImageMetadata:
         """EXIF, GPS, dimensions, format and SHA-1. Free, and it stores nothing."""
         data, _, mime = _read_source(file, None, None)
@@ -1912,8 +1844,6 @@ class AsyncOps:
         model: str | None = None,
         parameters: dict[str, Any] | None = None,
         variants: list[dict[str, Any]] | None = None,
-        template_id: str | None = None,
-        items: list[dict[str, Any]] | None = None,
         collection: str | None = None,
         retention_days: int | None = None,
         dry_run: bool = False,
@@ -1922,7 +1852,7 @@ class AsyncOps:
         idempotency_key: str | None = None,
     ) -> Job | JobEstimate:
         """See `Ops.run`."""
-        rest = {"prompt": prompt, "count": count, "model": model, "parameters": parameters, "variants": variants, "templateId": template_id, "items": items, "imageCount": image_count, "retentionDays": retention_days}
+        rest = {"prompt": prompt, "count": count, "model": model, "parameters": parameters, "variants": variants, "imageCount": image_count, "retentionDays": retention_days}
         body = _run_body(op, asset_ids, collection, rest)
         if dry_run:
             return (await self._client.post(_jobs_path(True), body, idempotency_key=idempotency_key)).data
@@ -2444,38 +2374,6 @@ class AsyncPresets:
         if dry_run:
             return (await self._client.post(_jobs_path(True), body, idempotency_key=idempotency_key)).data
         return await self._client.jobs._submit_and_wait(body, wait, idempotency_key=idempotency_key)
-
-
-class AsyncTemplates:
-    """See `Templates`."""
-
-    def __init__(self, client: AsyncImageStep):
-        self._client = client
-
-    async def list(self, filter: str | None = None, **params: Any) -> Page:
-        result = await self._client.get(f"/api/v1/templates{_query({'filter': filter, **params})}")
-        return Page(result.data, result.meta)
-
-    def iterate(self, filter: str | None = None) -> AsyncIterator[TemplateSummary]:
-        return _awalk(lambda **p: self.list(filter, **p), {})
-
-    async def get(self, template_id: str) -> TemplateData:
-        return (await self._client.get(f"/api/v1/templates/{_seg(template_id)}")).data
-
-    async def versions(self, template_id: str) -> list[TemplateData]:
-        return (await self._client.get(f"/api/v1/templates/{_seg(template_id)}/versions")).data
-
-    async def create(self, template: dict[str, Any]) -> TemplateData:
-        return (await self._client.post("/api/v1/templates", template)).data
-
-    async def update(self, template_id: str, template: dict[str, Any]) -> TemplateData:
-        return (await self._client.put(f"/api/v1/templates/{_seg(template_id)}", template)).data
-
-    async def delete(self, template_id: str) -> None:
-        await self._client.delete(f"/api/v1/templates/{_seg(template_id)}")
-
-    async def import_(self, templates: list[dict[str, Any]]) -> BatchImportResultDTOTemplateData:
-        return (await self._client.post("/api/v1/templates/import", templates)).data
 
 
 class AsyncModels:

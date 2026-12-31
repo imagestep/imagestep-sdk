@@ -7,7 +7,7 @@ const DEFAULT_BASE_URL = "https://api.imagestep.dev";
 // This package's version, for the default User-Agent (imagestep#722). A literal because `src/` is what an ESM import loads,
 // as is, in Node, a bundler or a browser, none of which can be relied on to read package.json; test/client.test.js holds it
 // to package.json's `version`, so a release that bumps one without the other is red.
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const TERMINAL = new Set(["COMPLETED", "FAILED", "CANCELLED"]);
 
 /**
@@ -495,7 +495,6 @@ export class ImageStep {
     this.assets = new Assets(this);
     this.jobs = new Jobs(this);
     this.presets = new Presets(this);
-    this.templates = new Templates(this);
     this.agent = new Agent(this);
     this.models = new Models(this);
     this.webhooks = new Webhooks(this);
@@ -690,16 +689,6 @@ class Images {
       width: headerNumber(res.headers, "X-ImageStep-Width"),
       height: headerNumber(res.headers, "X-ImageStep-Height")
     };
-  }
-
-  /** One template row → one PNG. A batch is a job (`ops.run("render_template", {items})`). */
-  async render(templateId, data = {}, { signal } = {}) {
-    const res = await this.client.requestBinary("/api/v1/images/render", {
-      body: JSON.stringify({ templateId, data }),
-      contentType: "application/json",
-      signal
-    });
-    return res.json ?? res.bytes;
   }
 
   /** EXIF, GPS, dimensions, format and SHA-1. Free, and it stores nothing. */
@@ -1227,7 +1216,7 @@ class Jobs {
    *
    * `GET /assets?jobId=` is the same set by construction (imagestep#430): a chain's scratch images are out of it,
    * and an output the caller has since deleted is simply absent instead of failing the whole call with a 404. A
-   * 500-item render used to be 500 requests — unbounded in flight, 500 of the account's rate-limit budget — and is
+   * 500-item job used to be 500 requests — unbounded in flight, 500 of the account's rate-limit budget — and is
    * five. Rows are {@link AssetSummary}; `assets.get(id)` still has the image facts, metadata and lineage.
    *
    * In item order when the job document names them, which is what `submit` / `get` / `wait` all answer with;
@@ -1342,59 +1331,6 @@ class Presets {
     if (imageCount !== undefined) body.imageCount = imageCount;
     if (dryRun) return (await this.client.post("/api/v1/jobs?dryRun=true", body, { signal, idempotencyKey })).data;
     return this.client.jobs._submitAndWait(body, wait, { idempotencyKey, signal });
-  }
-}
-
-/**
- * Render templates (imagestep#24): HTML/CSS with `{{ var }}` placeholders that `images.render(templateId, data)` and the
- * `render_template` op turn into PNGs (#234 — the SDK could render one and not make one). Versioned: `update` never
- * edits in place, it saves `version + 1` and keeps the previous one readable as `{id}@{version}`, the spelling
- * `render` accepts to pin a version. Deprecated: the routes go on 2027-04-15 (imagestep#1128).
- */
-class Templates {
-  constructor(client) {
-    this.client = client;
-  }
-  /**
-   * One page of templates, built-ins first, then yours; `filter` is "builtin" or "user". Rows carry no `html` / `css`
-   * (imagestep#497) — `get(id)` returns the whole document, which is also what `import` takes back.
-   * @param {string} [filter]
-   * @param {{ page?: number, perPage?: number, cursor?: string }} [params]
-   */
-  async list(filter, params = {}) {
-    const { data, meta } = await this.client.get(`/api/v1/templates${query({ filter, ...params })}`);
-    return { items: data, meta };
-  }
-  /** Every template, a row at a time, paging as it goes. Same `filter` as {@link list}. */
-  iterate(filter) {
-    return walk((p) => this.list(filter, p), {});
-  }
-  /** `id` is a template id, your own slug, or `id@version` for one frozen version. */
-  async get(id) {
-    return (await this.client.get(`/api/v1/templates/${encodeURIComponent(id)}`)).data;
-  }
-  /** Every version ever saved, newest first. */
-  async versions(id) {
-    return (await this.client.get(`/api/v1/templates/${encodeURIComponent(id)}/versions`)).data;
-  }
-  /** Creates version 1 from `{ name, html, css?, width, height, variables? }`. */
-  async create(template) {
-    return (await this.client.post("/api/v1/templates", template)).data;
-  }
-  /**
-   * Saves a new version from only what changes — the service merges the body over the current one, so
-   * `update(id, { width: 1080 })` is a whole call. The previous version stays readable (and renderable) as `{id}@{version}`.
-   */
-  async update(id, template) {
-    return (await this.client.put(`/api/v1/templates/${encodeURIComponent(id)}`, template)).data;
-  }
-  /** Deletes the template and every version of it. */
-  async delete(id) {
-    await this.client.del(`/api/v1/templates/${encodeURIComponent(id)}`);
-  }
-  /** Takes template documents — what `get(id)` returns — and creates each as version 1; per-entry errors are reported, not thrown. */
-  async import(templates) {
-    return (await this.client.post("/api/v1/templates/import", templates)).data;
   }
 }
 

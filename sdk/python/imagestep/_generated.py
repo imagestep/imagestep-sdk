@@ -1193,21 +1193,6 @@ RenameCollectionRequest = TypedDict(
 )
 
 
-class RenderRequest(TypedDict, total=False):
-    """
-    One template and one row of data
-    """
-
-    data: dict[str, Any]
-    """
-    The row: variable name → value. `{{ name }}` is filled HTML-escaped, `{{{ name }}}` raw, `a.b` reads nested data; a name the row does not carry renders as nothing.
-    """
-    templateId: Required[str]
-    """
-    Template id, your own slug, or either with `@version` to pin one version
-    """
-
-
 class StageUploadRequest(TypedDict, total=False):
     """
     Request object for staging file upload
@@ -1405,116 +1390,6 @@ class SyncUrlResult(TypedDict, total=False):
     width: int
     """
     The result's pixel width, when the worker reported it
-    """
-
-
-class TemplateData(TypedDict, total=False):
-    """
-    HTML/CSS render template with {{ var }} placeholders; the input of the render_template op
-    """
-
-    builtIn: bool
-    """
-    Whether this is a built-in template (read-only; PUT and DELETE are 403)
-    """
-    createdAt: str
-    """
-    When the template — or, read as `id@version`, that version — was created
-    """
-    css: str
-    """
-    Stylesheet (≤ 128 KB as UTF-8). Like the html, it loads nothing but `data:` URIs and this product's own asset host; any other `@import` or `url()` is blocked at render time.
-    """
-    description: str
-    """
-    Free text for people; not rendered. `""` on a PUT empties it.
-    """
-    height: int
-    """
-    Viewport / output height in px (required on create; 1–4096)
-    """
-    html: str
-    """
-    Body HTML (required on create; ≤ 256 KB as UTF-8). Scripts never run; every request it makes is blocked at render time except `data:` URIs and this product's own asset host.
-    """
-    id: str
-    """
-    Template id (`tpl_…`; a built-in's is `builtin-template-…`). A version read by `id@version` carries that spelling here.
-    """
-    name: str
-    """
-    Display name (required on create; at most 200 characters)
-    """
-    slug: str
-    """
-    URL-safe handle, unique per account: lowercase letters, digits and hyphens. Generated from the name when omitted; one you send must be free. `builtin-` is reserved.
-    """
-    updatedAt: str
-    """
-    When the current version was saved; absent on a version read as `id@version`
-    """
-    variables: list[str]
-    """
-    Placeholder names (at most 100, each letters, digits, `_` and `.`). Derived from the html/css when omitted. A render fills `{{ name }}` HTML-escaped and `{{{ name }}}` raw; a name the row does not carry renders as nothing.
-    """
-    version: int
-    """
-    Current version; every PUT increments it and keeps the old one readable as `id@version`
-    """
-    width: int
-    """
-    Viewport / output width in px (required on create; 1–4096)
-    """
-
-
-class TemplateSummary(TypedDict, total=False):
-    """
-    A template as it is listed: everything but its html and css, which GET /api/v1/templates/{id} returns
-    """
-
-    builtIn: bool
-    """
-    Whether this is a built-in template (read-only)
-    """
-    createdAt: str
-    """
-    When the template was created
-    """
-    description: str
-    """
-    Free text for people
-    """
-    height: int
-    """
-    Output height in px
-    """
-    id: Required[str]
-    """
-    Template id (`tpl_…`, or `builtin-template-…`); `id@version` addresses one frozen version
-    """
-    name: str
-    """
-    Display name
-    """
-    slug: str
-    """
-    URL-safe slug
-    """
-    updatedAt: str
-    """
-    When its current version was saved — the order your own rows are listed in
-    """
-    variables: list[str]
-    """
-    Placeholder names a render fills in
-    """
-    version: int
-    """
-    Current version
-    """
-    width: int
-    """
-    Output width in px
     """
 
 
@@ -2030,68 +1905,6 @@ class ApiResponseListStageUploadResponse(TypedDict, total=False):
     """
 
 
-class ApiResponseListTemplateData(TypedDict, total=False):
-    """
-    Standard API response wrapper containing status, message, data and timestamp
-    """
-
-    data: Required[list[TemplateData]]
-    """
-    The response data payload
-    """
-    error: ApiError
-    """
-    Structured error; present exactly when the request failed
-    """
-    message: str
-    """
-    Human-readable message about the response
-    """
-    meta: PageMeta
-    """
-    Pagination metadata for list responses
-    """
-    success: Required[bool]
-    """
-    Indicates if the request was successful
-    """
-    timestamp: str
-    """
-    Timestamp when the response was generated
-    """
-
-
-class ApiResponseListTemplateSummary(TypedDict, total=False):
-    """
-    Standard API response wrapper containing status, message, data and timestamp
-    """
-
-    data: Required[list[TemplateSummary]]
-    """
-    The response data payload
-    """
-    error: ApiError
-    """
-    Structured error; present exactly when the request failed
-    """
-    message: str
-    """
-    Human-readable message about the response
-    """
-    meta: PageMeta
-    """
-    Pagination metadata for list responses
-    """
-    success: Required[bool]
-    """
-    Indicates if the request was successful
-    """
-    timestamp: str
-    """
-    Timestamp when the response was generated
-    """
-
-
 class ApiResponseListWebhookDeliverySummary(TypedDict, total=False):
     """
     Standard API response wrapper containing status, message, data and timestamp
@@ -2191,37 +2004,6 @@ class ApiResponseSyncUrlResult(TypedDict, total=False):
     """
 
     data: Required[SyncUrlResult]
-    """
-    The response data payload
-    """
-    error: ApiError
-    """
-    Structured error; present exactly when the request failed
-    """
-    message: str
-    """
-    Human-readable message about the response
-    """
-    meta: PageMeta
-    """
-    Pagination metadata for list responses
-    """
-    success: Required[bool]
-    """
-    Indicates if the request was successful
-    """
-    timestamp: str
-    """
-    Timestamp when the response was generated
-    """
-
-
-class ApiResponseTemplateData(TypedDict, total=False):
-    """
-    Standard API response wrapper containing status, message, data and timestamp
-    """
-
-    data: Required[TemplateData]
     """
     The response data payload
     """
@@ -2531,25 +2313,6 @@ class AssetSummary(TypedDict, total=False):
     """
 
 
-class BatchImportResultDTOTemplateData(TypedDict, total=False):
-    """
-    What an import did: the entries that landed, and one failure for each that did not
-    """
-
-    data: list[TemplateData]
-    """
-    The created resources, as saved, in the order sent
-    """
-    failures: list[ImportFailure]
-    """
-    One per refused entry, in the order sent: its `index` in what you sent, and why — the fields of an `ItemError` (imagestep#755). Absent when every entry landed.
-    """
-    importedCount: Required[int]
-    """
-    How many entries were created — the length of `data`
-    """
-
-
 class FromUrlResult(TypedDict, total=False):
     """
     One URL's outcome: an asset (id, status, name, existing) or an error
@@ -2632,7 +2395,7 @@ class JobEstimate(TypedDict, total=False):
     """
     processCountLeft: int
     """
-    Deterministic-op quota left this period (process / render items), never below zero; -1 when the plan sets no ceiling. Runs your running jobs have claimed are already taken out. Runs past it are paid from your balance — `overageRuns` · `overageCredits`. Absent for AI jobs, which are priced in credits.
+    Deterministic-op quota left this period (process items), never below zero; -1 when the plan sets no ceiling. Runs your running jobs have claimed are already taken out. Runs past it are paid from your balance — `overageRuns` · `overageCredits`. Absent for AI jobs, which are priced in credits.
     """
     processPerItem: int
     """
@@ -2650,23 +2413,11 @@ class JobEstimate(TypedDict, total=False):
     """
     Whether a submit would be admitted: the balance, plus the one top-up an enabled auto top-up may overdraw, less what your running jobs already hold, covers the estimate. False does NOT mean the request is invalid — it means submitting it now would return insufficient_credit.
     """
-    templateId: str
-    """
-    `render` only: the template the call named, by id
-    """
-    templateName: str
-    """
-    `render` only: that template's name
-    """
-    templateVersion: int
-    """
-    `render` only: the version of the template the job would render — the one `id@version` pinned, or the current one
-    """
     totalItems: Required[int]
     """
     Number of items the job would have
     """
-    type: Literal['ai-generate', 'ai-edit', 'parse', 'process', 'render', 'chain']
+    type: Literal['ai-generate', 'ai-edit', 'parse', 'process', 'chain']
     """
     Job type the request resolves to
     """
@@ -2982,37 +2733,6 @@ class ApiResponseAssetStatuses(TypedDict, total=False):
     """
 
     data: Required[AssetStatuses]
-    """
-    The response data payload
-    """
-    error: ApiError
-    """
-    Structured error; present exactly when the request failed
-    """
-    message: str
-    """
-    Human-readable message about the response
-    """
-    meta: PageMeta
-    """
-    Pagination metadata for list responses
-    """
-    success: Required[bool]
-    """
-    Indicates if the request was successful
-    """
-    timestamp: str
-    """
-    Timestamp when the response was generated
-    """
-
-
-class ApiResponseBatchImportResultDTOTemplateData(TypedDict, total=False):
-    """
-    Standard API response wrapper containing status, message, data and timestamp
-    """
-
-    data: Required[BatchImportResultDTOTemplateData]
     """
     The response data payload
     """
@@ -3483,7 +3203,7 @@ class JobRequest(TypedDict, total=False):
 
     assetIds: list[str]
     """
-    Your assets to run on — one item per id, times the `variants`. Required unless the op reads no image (`requiresAssets: false` in GET /api/v1/ops) or the job is a render. Every id must be yours: one that is not is `404 asset_not_found`, before anything is created.
+    Your assets to run on — one item per id, times the `variants`. Required unless the op reads no image (`requiresAssets: false` in GET /api/v1/ops) . Every id must be yours: one that is not is `404 asset_not_found`, before anything is created.
     """
     collection: str
     """
@@ -3495,11 +3215,7 @@ class JobRequest(TypedDict, total=False):
     """
     imageCount: int
     """
-    Dry run only (`?dryRun=true`): images you have not stored yet, priced as that many more `assetIds` — one item each, times the `variants` — so the price can be asked before anything is uploaded. Beside `assetIds` it adds to them, and those are still checked. A submit needs the images themselves as `assetIds`: without `dryRun`, or on a job that reads no image (a render), it is `400 invalid_param`. At most 10000 together with `assetIds`.
-    """
-    items: list[dict[str, Any]]
-    """
-    render_template: one object of template variables per output image (≤ 500). May also be given as `parameters.items`. Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+    Dry run only (`?dryRun=true`): images you have not stored yet, priced as that many more `assetIds` — one item each, times the `variants` — so the price can be asked before anything is uploaded. Beside `assetIds` it adds to them, and those are still checked. A submit needs the images themselves as `assetIds`: without `dryRun` it is `400 invalid_param`. At most 10000 together with `assetIds`.
     """
     model: str
     """
@@ -3537,17 +3253,13 @@ class JobRequest(TypedDict, total=False):
     """
     With `steps` only: the subjects a preset stores — reference images plus the locked words, applied to every `generate` / `edit` step, with `{{subject.<name>}}` in a prompt expanding to the descriptor. Checked as a preset's are (your own DONE assets, at most 4 subjects, and a generate or edit step to read them). The job records them.
     """
-    templateId: str
-    """
-    render_template: the template to render — an id, or `id@version` to pin one version. May also be given as `parameters.templateId`. Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
-    """
-    type: Literal['ai-generate', 'ai-edit', 'parse', 'process', 'render', 'chain']
+    type: Literal['ai-generate', 'ai-edit', 'parse', 'process', 'chain']
     """
     Job type. `chain` is what several segments run as — a preset's or inline `steps` — and is derived from them; asked for on its own it is refused.
     """
     variants: list[dict[str, Any]]
     """
-    Run the op once per entry, producing one asset each — the whole set of social sizes from one call. Each entry is {name, parameters}; the parameters are merged over the top-level ones, and each name must be distinct (it is added to the output's name). Deterministic ops only — beside an AI op, `render_template` or a preset it is `400 invalid_param`; at most 20.
+    Run the op once per entry, producing one asset each — the whole set of social sizes from one call. Each entry is {name, parameters}; the parameters are merged over the top-level ones, and each name must be distinct (it is added to the output's name). Deterministic ops only — beside an AI op or a preset it is `400 invalid_param`; at most 20.
     """
     wait: int
     """

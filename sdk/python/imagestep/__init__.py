@@ -6,7 +6,7 @@
     job = client.ops.remove_bg(asset["id"], wait=True)
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # `client` reads `__version__` for its User-Agent, so the version is defined above this import.
 from .client import AsyncImageStep, BinaryResult, ImageStep, Page, RequestResult  # noqa: E402
@@ -25,7 +25,6 @@ from ._generated import (  # noqa: E402
     JobSummary,
     PresetData,
     SyncUrlResult,
-    TemplateData,
     WebhookEndpoint,
 )
 from ._generated import Usage as UsageSummary  # noqa: E402
@@ -51,7 +50,6 @@ __all__ = [
     "JobSummary",
     "PresetData",
     "SyncUrlResult",
-    "TemplateData",
     "WebhookEndpoint",
     "UsageSummary",
     "__version__",

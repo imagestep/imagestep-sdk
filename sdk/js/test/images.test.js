@@ -292,15 +292,10 @@ describe("client.images", () => {
     expect(calls.at(-1).init.headers.Accept).toBe("application/json");
   });
 
-  it("render posts the template reference and one row", async () => {
-    const { fetch, calls } = stubFetch(() => pngResponse());
-    const client = new ImageStep({ apiKey: "k", fetch });
+  it("template rendering has no surface: no `client.templates`, no `images.render`", () => {
+    const client = new ImageStep({ apiKey: "k" });
 
-    await client.images.render("builtin-template-og-image", { title: "hi" });
-
-    expect(JSON.parse(calls.at(-1).init.body)).toEqual({
-      templateId: "builtin-template-og-image",
-      data: { title: "hi" }
-    });
+    expect(client.templates).toBeUndefined();
+    expect(client.images.render).toBeUndefined();
   });
 });

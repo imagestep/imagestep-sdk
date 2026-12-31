@@ -26,7 +26,7 @@ describe("imagestep image", () => {
         params: { width: { type: "integer", description: "Target width" }, fit: { type: "string" } }
       },
       { op: "upscale", kind: "ai", syncEndpoint: null, params: {} },
-      { op: "render_template", kind: "deterministic", syncEndpoint: "POST /api/v1/images/render", params: {} }
+      { op: "read_metadata", kind: "sync", syncEndpoint: "POST /api/v1/images/metadata", params: {} }
     ]
   };
 
@@ -69,9 +69,9 @@ describe("imagestep image", () => {
     const names = imageCommand.commands.map((c) => c.name());
 
     expect(names).toContain("resize");
-    // AI ops have no synchronous form; render_template is answered by a different endpoint.
+    // AI ops have no synchronous form; read_metadata is answered by a different endpoint.
     expect(names).not.toContain("upscale");
-    expect(names).not.toContain("render_template");
+    expect(names).not.toContain("read_metadata");
 
     const resize = imageCommand.commands.find((c) => c.name() === "resize");
     const flags = resize.options.map((o) => o.long);
@@ -112,37 +112,6 @@ describe("imagestep image", () => {
     }
     expect(hang).toHaveBeenCalledTimes(1);
     expect(imageCommand.commands.map((c) => c.name())).toEqual(expect.arrayContaining(["metadata", "run"]));
-  });
-
-  // #268: one row of data through a template, bytes back, nothing stored.
-  it("render POSTs {templateId, data} as JSON to /api/v1/images/render and writes the PNG", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "imagestep-test-render-"));
-    onTestFinished(() => rmSync(dir, { recursive: true, force: true })); // #880
-    serve();
-    const { imageCommand } = await import("../src/commands/image.js");
-
-    await imageCommand.parseAsync(
-      [
-        "render",
-        "--template",
-        "builtin-template-og-image@1",
-        "--data",
-        '{"title":"Hi","site":"imagestep.dev"}',
-        "--out",
-        join(dir, "og.png")
-      ],
-      { from: "user" }
-    );
-
-    const [render] = calls;
-    expect(render.url).toBe("https://api.test/api/v1/images/render");
-    expect(render.init.headers["Content-Type"]).toBe("application/json");
-    // The synchronous lane stores nothing, so there is nothing for an Idempotency-Key to replay (contract §9).
-    expect(render.init.headers).not.toHaveProperty("Idempotency-Key");
-    expect(JSON.parse(render.init.body)).toEqual({
-      templateId: "builtin-template-og-image@1",
-      data: { title: "Hi", site: "imagestep.dev" }
-    });
   });
 
   // #259: the group sent `application/octet-stream` for every RAW and SVG, because it carried its own

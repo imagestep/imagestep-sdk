@@ -52,9 +52,7 @@ def test_every_annotation_resolves(method):
         (client.Usage.get, _generated.Usage),
         (client.AsyncUsage.get, _generated.Usage),
         (client.Presets.import_, _generated.BatchImportResultDTOPresetData),
-        (client.Templates.import_, _generated.BatchImportResultDTOTemplateData),
         (client.AsyncPresets.import_, _generated.BatchImportResultDTOPresetData),
-        (client.AsyncTemplates.import_, _generated.BatchImportResultDTOTemplateData),
         (client.Images.metadata, _generated.ImageMetadata),
         (client.AsyncImages.metadata, _generated.ImageMetadata),
         (client.Images.transform, bytes | _generated.SyncUrlResult),
@@ -67,7 +65,7 @@ def test_documented_answers_are_their_generated_types(method, answer):
 
 
 def test_the_resource_types_are_importable_from_the_package():
-    for name in ("Asset", "AssetSummary", "Job", "JobItem", "JobSummary", "JobEstimate", "PresetData", "TemplateData",
+    for name in ("Asset", "AssetSummary", "Job", "JobItem", "JobSummary", "JobEstimate", "PresetData",
                  "ImageMetadata", "SyncUrlResult"):
         assert getattr(imagestep, name) is getattr(_generated, name), name
         assert name in imagestep.__all__

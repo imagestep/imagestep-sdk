@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import chalk from "chalk";
 import { Command } from "commander";
-import { EXIT, batchExitCode, exitCodeFor, handleCommandError, readFileContent } from "../utils/command-helpers.js";
+import { EXIT, batchExitCode, exitCodeFor, handleCommandError } from "../utils/command-helpers.js";
 import { formatOutput } from "../utils/formatter.js";
 import { logger } from "../utils/logger.js";
 import { extensionForMime } from "../utils/asset-utils.js";
@@ -150,7 +150,7 @@ async function runOverFiles(files, options, transform) {
 const CATALOGUE_TIMEOUT_MS = 3000;
 
 /** The fixed subcommands of the group: none of them is built from the catalogue, so none waits for it. */
-const FIXED = new Set(["metadata", "run", "render"]);
+const FIXED = new Set(["metadata", "run"]);
 
 /**
  * Whether this command line needs the op subcommands attached before it is parsed (#526): only the `image` group itself —
@@ -256,35 +256,6 @@ imageCommand
     }
   });
 addCommonOptions(imageCommand.commands.find((c) => c.name() === "run"));
-
-imageCommand
-  .command("render")
-  .description(
-    "Render one row of data through a template into a PNG — nothing is stored (many rows: jobs submit --op render_template --items). Deprecated: goes on 2027-04-15"
-  )
-  .requiredOption("--template <id>", "Template id, or id@version to pin one")
-  .requiredOption("--data <json>", "The template variables for this one image (JSON string, or @path to a JSON file)")
-  .requiredOption("--out <file>", "Where to write the PNG")
-  .option("--no-retry", "Do not retry retryable failures (429 / 503)")
-  .action(async (options) => {
-    try {
-      const data = JSON.parse(readFileContent(options.data));
-      if (Array.isArray(data)) {
-        throw new Error(
-          "--data is one row; for many rows use: imagestep jobs submit --op render_template --template-id <id> --items <file>"
-        );
-      }
-      const { bytes } = await syncCall(
-        "/api/v1/images/render",
-        { body: JSON.stringify({ templateId: options.template, data }), contentType: "application/json", accept: "image/png" },
-        options
-      );
-      await writeFile(options.out, bytes);
-      console.log(chalk.green(`${options.template} → ${options.out} (${bytes.length} bytes)`));
-    } catch (error) {
-      handleCommandError(error, "render template");
-    }
-  });
 
 /**
  * Attaches one subcommand per synchronous op in the catalogue. Called at startup, so `--help`

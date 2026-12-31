@@ -1099,17 +1099,11 @@ def test_images_transform_result_tolerates_a_service_that_measured_nothing():
     assert (result.width, result.height) == (None, None)
 
 
-def test_images_render_posts_the_template_and_one_row():
-    seen = {}
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen["body"] = json.loads(request.content)
-        return httpx.Response(200, content=b"PNG", headers={"content-type": "image/png"})
-
-    with ImageStep("k", transport=httpx.MockTransport(handler)) as client:
-        client.images.render("builtin-template-og-image", {"title": "hi"})
-
-    assert seen["body"] == {"templateId": "builtin-template-og-image", "data": {"title": "hi"}}
+@pytest.mark.parametrize("make", [ImageStep, AsyncImageStep])
+def test_template_rendering_has_no_surface(make):
+    client = make("k")
+    assert not hasattr(client, "templates")
+    assert not hasattr(client.images, "render")
 
 
 # ── the synchronous face, awaited (#97) ───────────────────────────────────────────────────────
@@ -1172,7 +1166,7 @@ async def test_async_images_error_envelope_becomes_a_typed_error():
     assert excinfo.value.details["limit"] == 100
 
 
-async def test_async_images_metadata_and_render_and_reference_form():
+async def test_async_images_metadata_and_reference_form():
     def handler(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         if path.endswith("/ops"):
@@ -1180,16 +1174,12 @@ async def test_async_images_metadata_and_render_and_reference_form():
         if path.endswith("/metadata"):
             assert request.headers["accept"] == "application/json"
             return httpx.Response(200, json={"success": True, "data": {"image": {"width": 5}}})
-        if path.endswith("/render"):
-            assert json.loads(request.content) == {"templateId": "t1", "data": {"title": "hi"}}
-            return httpx.Response(200, content=b"PNG", headers={"content-type": "image/png"})
         # transform, reference form: the input is a reference, so everything is in the body.
         assert json.loads(request.content) == {"assetId": "ast_1"}
         return httpx.Response(200, content=b"\x01", headers={"content-type": "image/webp"})
 
     async with AsyncImageStep("k", transport=httpx.MockTransport(handler)) as c:
         assert (await c.images.metadata(b"\x09"))["image"]["width"] == 5
-        assert await c.images.render("t1", {"title": "hi"}) == b"PNG"
         assert await c.images.transform("resize", asset_id="ast_1", parameters={"width": 40}) == b"\x01"
 
 
@@ -1199,7 +1189,7 @@ def test_both_clients_expose_the_same_namespaces():
     sync = {n for n in vars(ImageStep("k")) if not n.startswith("_") and n not in ("base_url", "timeout", "max_retries")}
     async_ = {n for n in vars(AsyncImageStep("k")) if not n.startswith("_") and n not in ("base_url", "timeout", "max_retries")}
     assert sync == async_
-    for name in ("transform", "render", "metadata", "supports", "sync_endpoints"):
+    for name in ("transform", "metadata", "supports", "sync_endpoints"):
         assert hasattr(AsyncImageStep("k").images, name)
 
 
@@ -1458,46 +1448,6 @@ def test_the_storage_legs_are_retried_like_any_request(monkeypatch):
     assert "Authorization" not in rec.calls[3].headers
 
 
-def test_templates_list_is_a_page_and_iterate_walks_them():
-    # imagestep#497: the listing is paged summaries, like every other listing.
-    def route(request: httpx.Request) -> httpx.Response:
-        at = 1 if request.url.params.get("cursor") == "c1" else 0
-        return httpx.Response(200, json={"success": True, "data": [{"id": f"tpl_{at}"}],
-                                         "meta": {"perPage": 1, "hasMore": at == 0, "nextCursor": "c1" if at == 0 else None}})
-
-    rec = Recorder(router=route)
-    templates = client(rec).templates
-    first = templates.list("user", per_page=1)
-    assert [t["id"] for t in first.items] == ["tpl_0"]
-    assert [t["id"] for t in templates.iterate("user")] == ["tpl_0", "tpl_1"]
-
-
-def test_templates_client_speaks_every_template_route():
-    def route(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(204) if request.method == "DELETE" else envelope({"id": "tpl_1", "version": 2})
-
-    rec = Recorder(router=route)
-    templates = client(rec).templates
-    templates.list("user")
-    templates.get("tpl_1@1")
-    templates.versions("tpl_1")
-    templates.create({"name": "card", "html": "<h1>{{ title }}</h1>", "width": 600, "height": 300})
-    templates.update("tpl_1", {"name": "card", "html": "<h2>{{ title }}</h2>", "width": 600, "height": 300})
-    templates.delete("tpl_1")
-    templates.import_([{"name": "card", "html": "<p></p>", "width": 1, "height": 1}])
-
-    assert [(r.method, r.url.raw_path.decode()) for r in rec.calls] == [
-        ("GET", "/api/v1/templates?filter=user"),
-        ("GET", "/api/v1/templates/tpl_1@1"),
-        ("GET", "/api/v1/templates/tpl_1/versions"),
-        ("POST", "/api/v1/templates"),
-        ("PUT", "/api/v1/templates/tpl_1"),
-        ("DELETE", "/api/v1/templates/tpl_1"),
-        ("POST", "/api/v1/templates/import"),
-    ]
-    assert json.loads(rec.calls[3].content)["html"] == "<h1>{{ title }}</h1>"
-
-
 # imagestep#437 — `list()` hands back one page; `iterate()` is the loop nobody should have to write. Since #493 it
 # follows `meta.nextCursor` rather than counting pages: the next page is wherever the ANSWER says it starts, and a page
 # number sent after the first would make the service re-read and re-count every earlier row.
@@ -1543,7 +1493,6 @@ def test_every_listing_has_an_iterator() -> None:
         lambda c: c.jobs.iterate(type="process"),
         lambda c: c.jobs.iterate_items("job_1", status="FAILED"),
         lambda c: c.agent.iterate_reports(),
-        lambda c: c.templates.iterate("user"),
         lambda c: c.webhooks.iterate_deliveries("whe_1"),
     ]
     for walk in walks:

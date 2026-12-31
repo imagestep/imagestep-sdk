@@ -4,6 +4,16 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/),
 and before 1.0 a minor version may change the interface.
 
+## 0.4.0 — 2027-01-01
+
+### Removed
+
+- **Breaking:** `client.templates`, `client.images.render()`, the `template_id` and `items` arguments of `ops.run()`, and the
+  type `TemplateData`. The API dropped template rendering, the `render_template` op included, on 2027-01-01, earlier than
+  the 2027-04-15 it had been announced for, and nothing replaces it:
+  https://imagestep.dev/docs/changelog#2027-01-01-render-template. The render jobs an account has are still read like any
+  other.
+
 ## 0.3.0 — 2026-12-31
 
 ### Changed

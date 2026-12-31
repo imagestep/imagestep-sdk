@@ -52,7 +52,6 @@ export const FALLBACK_TRANSFORM_OPS = [
   "blur_region",
   "overlay",
   "caption",
-  "render_template",
   "read_metadata"
 ];
 
@@ -73,29 +72,18 @@ export const FALLBACK_DETERMINISTIC_OPS = [
   "mask",
   "blur_region",
   "overlay",
-  "caption",
-  "render_template"
+  "caption"
 ];
 
-/** The ones among them that take no image — a template plus rows (#276). */
-export const FALLBACK_ASSET_FREE_OPS = ["render_template"];
-
 /**
- * Which ops this server offers, from a catalogue when it has one.
- *
- * Every op but `generate`, which has its own tool. `render_template` used to be dropped along with it because both
- * answer `requiresAssets: false` — which left the one catalogue op that takes a template plus rows instead of an image
- * unreachable from MCP while n8n offered it (#276). `assetFree` is how the input check tells those ops apart, read off
- * the catalogue rather than named here.
+ * Which ops this server offers, from a catalogue when it has one: every op but `generate`, which has its own tool.
  */
 export function toolOps(catalogue) {
   const usable = (catalogue || []).filter((o) => o && o.op && o.op !== "generate");
-  if (!usable.length)
-    return { ops: FALLBACK_TRANSFORM_OPS, deterministic: FALLBACK_DETERMINISTIC_OPS, assetFree: FALLBACK_ASSET_FREE_OPS, live: false };
+  if (!usable.length) return { ops: FALLBACK_TRANSFORM_OPS, deterministic: FALLBACK_DETERMINISTIC_OPS, live: false };
   return {
     ops: usable.map((o) => o.op),
     deterministic: usable.filter((o) => o.kind === "deterministic").map((o) => o.op),
-    assetFree: usable.filter((o) => o.requiresAssets === false).map((o) => o.op),
     live: true
   };
 }
@@ -142,8 +130,8 @@ export function typicalDurations(catalogue) {
  * out cost: the values a parameter takes (its `enum`) and the range it must fall in (`min` / `max`), which the catalogue
  * states as fields since #765 — they used to be read out of the description's prose, and a range never could be; what a
  * REQUIRED parameter means — it is the one an agent cannot leave out, so the one it must not guess (a rotation's
- * direction, a template's rows); and for an AI op, its one open `parameters` object as the catalogue describes it. That op's `model` and `prompt` are fields of the tool,
- * not keys inside `parameters`, and listing them there read as the keys to fill: upscale was asked for `{scale: 2}` in
+ * direction); and for an AI op, its one open `parameters` object as the catalogue describes it. That op's `model` and
+ * `prompt` are fields of the tool, not keys inside `parameters`, and listing them there read as the keys to fill: upscale was asked for `{scale: 2}` in
  * every run of two models.
  */
 export function paramsContract(catalogue) {
@@ -168,14 +156,13 @@ export function paramsContract(catalogue) {
 }
 
 /**
- * The ops a saved preset's step may name (#279): every job op but `render_template`, whose input is rows of data rather
- * than an asset (apps/service/doc/presets.md §1). `generate` is one — a consistency preset is a generate or edit step
- * with subjects — and `read_metadata` is not: an endpoint answers it, not a job.
+ * The ops a saved preset's step may name (#279): every job op (apps/service/doc/presets.md §1). `generate` is one — a
+ * consistency preset is a generate or edit step with subjects — and `read_metadata` is not: an endpoint answers it, not a job.
  */
 export function presetStepOps(catalogue) {
-  const usable = (catalogue || []).filter((o) => o && o.op && o.kind !== "sync" && o.op !== "render_template");
+  const usable = (catalogue || []).filter((o) => o && o.op && o.kind !== "sync");
   if (usable.length) return usable.map((o) => o.op);
-  return ["generate", ...FALLBACK_TRANSFORM_OPS.filter((op) => op !== "read_metadata" && op !== "render_template")];
+  return ["generate", ...FALLBACK_TRANSFORM_OPS.filter((op) => op !== "read_metadata")];
 }
 
 /** The modes `GET /api/v1/ai-models` answers for — and so the `imagestep://models/{mode}` resources that exist. */
@@ -806,10 +793,10 @@ export function createServer(options) {
   const client = clientFor(options);
   const allowLocalFiles = options.allowLocalFiles ?? false;
   const catalogue = toolOps(options.catalogue);
-  // The ops that make an image from nothing but words. Read off the catalogue (`requiresAssets: false`, less the one whose
-  // input is rows of data); `generate` when the catalogue could not be read.
+  // The ops that make an image from nothing but words. Read off the catalogue (`requiresAssets: false`);
+  // `generate` when the catalogue could not be read.
   const promptOnlyOps = (options.catalogue || []).some((o) => o?.op)
-    ? options.catalogue.filter((o) => o?.requiresAssets === false && o.op !== "render_template").map((o) => o.op)
+    ? options.catalogue.filter((o) => o?.requiresAssets === false).map((o) => o.op)
     : ["generate"];
   const startsWithoutAnImage = (preset) => promptOnlyOps.includes(preset?.steps?.[0]?.op);
   const STEP_OPS = presetStepOps(options.catalogue);
@@ -1427,7 +1414,6 @@ export function createServer(options) {
           : "the answer carries a signed `url` that expires in about five minutes — download it, or run the work as a job if you need a permanent URL. ") +
         "Several images, asset ids, or any AI op run as a job and " +
         "return asset ids and public URLs. Neither mode ever returns image bytes. " +
-        "render_template (deprecated, goes on 2027-04-15) takes no images: parameters {templateId (id or id@version), items: [one object of template variables per PNG]}. " +
         "variants gives several outputs from one call as ONE job (e.g. every social size). " +
         "read_metadata costs no credits; a local file stores nothing, but urls are ingested first, so each becomes an asset in the account and counts toward its asset quota. " +
         COST_NOTE,
@@ -1484,21 +1470,13 @@ export function createServer(options) {
         if (input.op === "read_metadata" && !input.asset_ids?.length && input.file_paths?.length === 1 && allowLocalFiles) {
           return ok({ mode: "sync", stored: false, ...(await client.images.metadata(input.file_paths[0])) });
         }
-        // An op that takes no image (render_template) runs on its parameters alone. Images handed to it are refused, not
-        // ignored: ingesting them would upload and store files the job never reads.
-        const assetFree = catalogue.assetFree.includes(input.op);
-        if (assetFree && (input.asset_ids?.length || input.file_paths?.length || input.urls?.length))
-          throw Object.assign(new Error(`${input.op} takes no images — pass its inputs in parameters (templateId and items)`), {
-            code: "invalid_param",
-            param: "asset_ids"
-          });
         const unstored = unstoredCount(input, allowLocalFiles);
-        if (!assetFree && !input.dry_run && (await canRunSync(input.op, input))) {
+        if (!input.dry_run && (await canRunSync(input.op, input))) {
           return await runSync(input.op, input);
         }
 
-        const assetIds = assetFree ? [] : input.dry_run ? [...(input.asset_ids || [])] : await ingest(input);
-        if (!assetFree && !assetIds.length && !unstored)
+        const assetIds = input.dry_run ? [...(input.asset_ids || [])] : await ingest(input);
+        if (!assetIds.length && !unstored)
           throw Object.assign(new Error("give at least one of asset_ids, file_paths or urls"), {
             code: "invalid_param",
             param: "asset_ids"
@@ -1507,7 +1485,7 @@ export function createServer(options) {
           return ok({ assets: await Promise.all(assetIds.map((id) => client.ops.readMetadata(id))) });
         }
         const opts = {
-          assetIds: assetFree ? undefined : assetIds,
+          assetIds,
           ...(unstored ? { imageCount: unstored } : {}),
           prompt: input.prompt,
           model: input.model,

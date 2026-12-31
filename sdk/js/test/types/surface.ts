@@ -17,11 +17,10 @@ export async function synchronousFace(): Promise<void> {
   // @ts-expect-error — an op parameter beside the input is refused (imagestep#470).
   await client.images.transform("resize", { file: "./product.jpg", width: 1200 });
   const measured: TransformResult = await client.images.transformResult(null, { preset: "web-optimize", url: "https://e.dev/a.jpg" });
-  const png = await client.images.render("builtin-template-og-image", { title: "Hello" });
   const exif = await client.images.metadata("./product.jpg");
   const supported: boolean = await client.images.supports("convert");
   const endpoints: Record<string, string | null> = await client.images.syncEndpoints();
-  void [bytes, measured, png, exif, supported, endpoints];
+  void [bytes, measured, exif, supported, endpoints];
 }
 
 export async function opHelpers(): Promise<void> {
@@ -55,7 +54,7 @@ export async function jobOptions(): Promise<void> {
   // @ts-expect-error `mode` was removed
   await client.presets.run("web-optimize", "asset_1", { mode: "NEW_MEDIA" });
   const estimate: JobEstimate = await client.ops.run("upscale", { assetIds: "asset_1", dryRun: true });
-  const op: OpName = "render_template";
+  const op: OpName = "caption";
   void [set, estimate, op];
 }
 
@@ -85,10 +84,9 @@ export const answersAreTheGeneratedSchemas: [
   Same<NonNullable<Answer<typeof client.assets.uploadMany>[number]["error"]>, S["ItemError"]>,
   Same<Answer<typeof client.assets.delete>, S["BatchDeleteResultDTO"]>,
   Same<Answer<typeof client.presets.import>, S["BatchImportResultDTOPresetData"]>,
-  Same<Answer<typeof client.templates.import>, S["BatchImportResultDTOTemplateData"]>,
   Same<Answer<typeof client.agent.feedback>, S["Feedback"]>,
   Same<Omit<Parameters<typeof client.agent.feedback>[0], "idempotencyKey" | "signal">, S["FeedbackRequest"]>
-] = [true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true];
 
 // imagestep#786 — the synchronous lane's two JSON answers had no schema: `metadata()` and `response: "url"` were
 // `Record<string, unknown>`, the worker's keys typed by nobody.

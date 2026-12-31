@@ -173,13 +173,12 @@ describe("the op enum is the catalogue's, not this package's", () => {
     const mcp = await connectWithCatalogue(async () => [
       op("resize", "deterministic"),
       op("vignette", "deterministic"),
-      op("generate", "ai", false),
-      op("render_template", "deterministic", false)
+      op("generate", "ai", false)
     ]);
     const transform = (await mcp.listTools()).tools.find((t) => t.name === "transform");
 
-    // Every op but `generate`, which has its own tool — `render_template` included, though it takes no image (#276).
-    expect(transform.inputSchema.properties.op.enum).toEqual(["resize", "vignette", "render_template"]);
+    // Every op but `generate`, which has its own tool.
+    expect(transform.inputSchema.properties.op.enum).toEqual(["resize", "vignette"]);
     expect(transform.inputSchema.properties.op.enum).not.toContain("generate");
     // The cost note names the deterministic ops the catalogue says are deterministic.
     expect(transform.description).toContain("resize/vignette");
@@ -213,31 +212,8 @@ describe("the op enum is the catalogue's, not this package's", () => {
     const transform = (await mcp.listTools()).tools.find((t) => t.name === "transform");
 
     expect(transform.inputSchema.properties.op.enum).toEqual(FALLBACK_TRANSFORM_OPS);
-    expect(transform.inputSchema.properties.op.enum).toContain("render_template");
+    expect(transform.inputSchema.properties.op.enum).not.toContain("render_template");
     expect(transform.description).toMatch(/built-in list/);
-  });
-
-  it("render_template runs on its parameters alone, and refuses images instead of ingesting them (#276)", async () => {
-    const run = vi.fn(async () => ({ id: "job_r", status: "PENDING" }));
-    const fromUrl = vi.fn();
-    const catalogue = [op("resize", "deterministic"), op("render_template", "deterministic", false)];
-    const mcp = await connect(fake({ ops: { run }, assets: { fromUrl } }), { catalogue });
-    const parameters = { templateId: "builtin-template-og-image", items: [{ title: "Hi" }, { title: "There" }] };
-
-    const res = await mcp.callTool({ name: "transform", arguments: { op: "render_template", parameters, wait: false } });
-
-    expect(res.isError).toBeFalsy();
-    expect(run).toHaveBeenCalledWith("render_template", expect.objectContaining({ parameters }));
-    expect(run.mock.calls[0][1].assetIds).toBeUndefined();
-    expect(res.structuredContent.jobId).toBe("job_r");
-
-    const withImages = await mcp.callTool({
-      name: "transform",
-      arguments: { op: "render_template", parameters, urls: ["https://93.184.216.34/a.png"] }
-    });
-    expect(withImages.isError).toBe(true);
-    expect(withImages.structuredContent.error).toMatchObject({ code: "invalid_param", param: "asset_ids" });
-    expect(fromUrl).not.toHaveBeenCalled();
   });
 
   it("reads the catalogue once per base URL, not once per server", async () => {
@@ -613,17 +589,6 @@ describe("transform", () => {
 
     expect(run).toHaveBeenCalledWith("resize", expect.objectContaining({ assetIds: ["a1"], parameters: { fit: "cover" }, variants }));
     expect(res.structuredContent.items.map((i) => i.variant)).toEqual(["ig", "x"]);
-  });
-
-  it("render_template is callable from the built-in list when the catalogue cannot be read (#276)", async () => {
-    const run = vi.fn(async () => ({ id: "job_b", status: "PENDING" }));
-    const mcp = await connect(fake({ ops: { run } }));
-    const res = await mcp.callTool({
-      name: "transform",
-      arguments: { op: "render_template", parameters: { templateId: "t", items: [{}] }, wait: false }
-    });
-    expect(res.isError).toBeFalsy();
-    expect(run.mock.calls[0][0]).toBe("render_template");
   });
 
   it("rejects an op outside the enum at the schema layer", async () => {
@@ -1046,7 +1011,7 @@ describe("save_preset / send_feedback / imagestep://usage (#279)", () => {
   it("a step is an L1 op: a registry step, or an op that is not a step, is refused by the schema before any request", async () => {
     const create = vi.fn();
     const mcp = await connect(fake({ presets: { create } }));
-    for (const step of [{ operation: "sharpen", params: { sigma: 0.5 } }, { op: "read_metadata" }, { op: "render_template" }]) {
+    for (const step of [{ operation: "sharpen", params: { sigma: 0.5 } }, { op: "read_metadata" }]) {
       expect(
         await refused(() => mcp.callTool({ name: "save_preset", arguments: { name: "x", steps: [step] } })),
         JSON.stringify(step)
@@ -1058,7 +1023,6 @@ describe("save_preset / send_feedback / imagestep://usage (#279)", () => {
     const stepOps = tools.find((t) => t.name === "save_preset").inputSchema.properties.steps.items.properties.op.enum;
     expect(stepOps).toEqual(expect.arrayContaining(["generate", "edit", "remove_bg", "resize"]));
     expect(stepOps).not.toContain("read_metadata");
-    expect(stepOps).not.toContain("render_template");
   });
 
   it("a refusal from the service is the structured error, not a thrown one", async () => {

@@ -14,6 +14,8 @@ import { checkPagingOptions, printContinuation, readListing } from "../utils/pag
 const jobsCommand = new Command("jobs").description("Submit and manage async AI / processing jobs");
 
 const VALID_TYPES = ["ai-generate", "ai-edit", "parse", "process", "render", "chain"];
+// An account may hold `render` jobs, so a listing filters by the type; it cannot be submitted.
+const SUBMIT_TYPES = VALID_TYPES.filter((type) => type !== "render");
 const VALID_STATUSES = ["PENDING", "PROCESSING", "COMPLETED", "FAILED", "CANCELLED", "CANCELLING"];
 
 const JOB_STATUS_COLOR = {
@@ -442,11 +444,9 @@ export function buildJobRequest(options) {
   if (options.collection) body.collection = options.collection;
   if (options.retentionDays !== undefined) body.retentionDays = retentionDaysOf(options);
   if (options.preset) body.preset = parseJsonInput(options.preset, "preset");
-  // Sent as given: the service checks unique names, ≤ 20 variants and ≤ 500 rows, and
+  // Sent as given: the service checks unique names, at most 20 variants, and
   // answers 400 invalid_param naming the field — a second copy of those rules here would only drift.
   if (options.variants) body.variants = parseJsonInput(options.variants, "variants");
-  if (options.templateId) body.templateId = options.templateId;
-  if (options.items) body.items = parseJsonInput(options.items, "items");
 
   return body;
 }
@@ -454,7 +454,7 @@ export function buildJobRequest(options) {
 function addSubmitOptions(command) {
   return command
     .option("--op <op>", "Atomic op from GET /api/v1/ops (resize, remove_bg, generate, …); the job type follows from it")
-    .option("--type <type>", `Job type when neither --op nor --preset-id decides it (${VALID_TYPES.join("|")}); default ai-generate`)
+    .option("--type <type>", `Job type when neither --op nor --preset-id decides it (${SUBMIT_TYPES.join("|")}); default ai-generate`)
     .option("--asset-ids <ids>", "Comma-separated asset IDs")
     .option("--count <n>", "Number of images (text-to-image jobs)")
     .option("--preset-id <ref>", "A saved preset: slug, id, or slug@version to pin one version (it decides the job type)")
@@ -478,9 +478,7 @@ function addSubmitOptions(command) {
     .option(
       "--variants <json>",
       "One output per entry: [{name, parameters}] merged over --params — a whole set of sizes in one job (≤ 20, deterministic ops; JSON string or file path)"
-    )
-    .option("--template-id <ref>", "render_template: the template id, or id@version to pin one")
-    .option("--items <json>", "render_template: one object of template variables per image (≤ 500; JSON string or file path)");
+    );
 }
 
 // List jobs
@@ -612,7 +610,7 @@ addSubmitOptions(jobsCommand.command("estimate").description("Estimate credit co
   .option("-o, --output <format>", "Output format (json|yaml|table)", "json")
   .action(async (options) => {
     try {
-      validateEnum(options.type, VALID_TYPES, "type");
+      validateEnum(options.type, SUBMIT_TYPES, "type");
 
       const body = buildJobRequest(options);
 
@@ -631,15 +629,13 @@ addSubmitOptions(jobsCommand.command("estimate").description("Estimate credit co
 
 // Submit job
 addWaitOptions(
-  addSubmitOptions(
-    jobsCommand.command("submit").description("Submit a new async job (ai-generate | ai-edit | parse | process | render | chain)")
-  )
+  addSubmitOptions(jobsCommand.command("submit").description("Submit a new async job (ai-generate | ai-edit | parse | process | chain)"))
 )
   .option("--wait", "Wait for the job to finish: exit 0 COMPLETED, 1 FAILED / CANCELLED, 2 timeout")
   .option("-o, --output <format>", "Output format (json|yaml|table)", "json")
   .action(async (options) => {
     try {
-      validateEnum(options.type, VALID_TYPES, "type");
+      validateEnum(options.type, SUBMIT_TYPES, "type");
 
       const body = buildJobRequest(options);
       logger.info(`Submitting ${body.op || body.type || "ai-generate"} job...`);
@@ -738,7 +734,7 @@ jobsCommand
       // Items that produced something: an asset, or an analyze answer (imagestep#338), which is the item's own
       // `output` — analyze creates no asset. A failed item has neither.
       // Past the first page the job document does not carry them (imagestep#440) — walk the items endpoint, or the
-      // outputs of a 500-item render would stop at 100.
+      // outputs of a 500-item job would stop at 100.
       let all = job.items || [];
       if (job.itemsTruncated) {
         all = [];
@@ -748,7 +744,7 @@ jobsCommand
         .map((item, position) => ({ item, index: item.index ?? position }))
         .filter(({ item }) => item.resultAssetId || item.output);
       // One paged listing of the run, not one GET per item (imagestep#441) — the SDK's `jobs.outputs`: `?jobId=` is the
-      // same set (#430) and a 500-item render costs five requests instead of five hundred, in a row. An output since
+      // same set (#430) and a 500-item job costs five requests instead of five hundred, in a row. An output since
       // deleted is simply missing from it, where a per-id GET took the whole command down with a 404.
       const byId = new Map();
       if (produced.some(({ item }) => item.resultAssetId)) {

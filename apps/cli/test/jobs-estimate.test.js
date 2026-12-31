@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { rmSync, writeFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { stripVTControlCharacters } from "node:util";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * imagestep#210 — `imagestep jobs estimate` posted to `/api/v1/jobs/estimate`, a route the service has
@@ -82,10 +83,15 @@ describe("imagestep jobs estimate", () => {
     expect(jobsCommand.commands.find((c) => c.name() === "submit").options.map((o) => o.long)).not.toContain("--image-count");
   });
 
-  it("still sends --type when there is no --op, and accepts render", async () => {
-    const { body } = await run("estimate", "--type", "render", "--preset-id", "builtin-template-og-image");
+  it("still sends --type when there is no --op", async () => {
+    const { body } = await run("estimate", "--type", "process", "--preset-id", "builtin-util-to-webp");
 
-    expect(body).toEqual({ type: "render", presetId: "builtin-template-og-image" });
+    expect(body).toEqual({ type: "process", presetId: "builtin-util-to-webp" });
+  });
+
+  it("refuses --type render before sending anything: a type `list` filters by, not one to submit", async () => {
+    await expect(run("estimate", "--type", "render")).rejects.toThrow(/process\.exit\(1\)/);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   // imagestep#414 — an inline chain: the steps a preset would store, sent as `steps`, no type and no preset beside them.
@@ -119,7 +125,7 @@ describe("imagestep jobs estimate", () => {
   });
 });
 
-describe("variants, templates and rows (#266)", () => {
+describe("variants (#266)", () => {
   it("sends --variants as the job's variants, so the dry run prices every size", async () => {
     const variants = [
       { name: "ig", parameters: { width: 1080, height: 1350 } },
@@ -138,25 +144,6 @@ describe("variants, templates and rows (#266)", () => {
     );
 
     expect(body).toEqual({ op: "resize", assetIds: ["a1", "a2"], parameters: { fit: "cover" }, variants });
-  });
-
-  it("sends --template-id and --items (read from a file) for render_template", async () => {
-    const { mkdtempSync, writeFileSync } = await import("node:fs");
-    const { join } = await import("node:path");
-    const { tmpdir } = await import("node:os");
-    const rows = [
-      { title: "Hi", site: "imagestep.dev" },
-      { title: "Bye", site: "imagestep.dev" }
-    ];
-    const dir = mkdtempSync(join(tmpdir(), "imagestep-test-rows-"));
-    onTestFinished(() => rmSync(dir, { recursive: true, force: true })); // #880
-    const file = join(dir, "rows.json");
-    writeFileSync(file, JSON.stringify(rows));
-
-    const { url, body } = await run("submit", "--op", "render_template", "--template-id", "builtin-template-og-image@1", "--items", file);
-
-    expect(url).toBe("https://api.imagestep.dev/api/v1/jobs");
-    expect(body).toEqual({ op: "render_template", templateId: "builtin-template-og-image@1", items: rows });
   });
 });
 
@@ -194,5 +181,27 @@ describe("imagestep jobs list", () => {
     await jobsCommand.parseAsync(["list", "--status", "failed", "--type", "process"], { from: "user" });
     const url = new URL(fetchMock.mock.calls[0][0]);
     expect(Object.fromEntries(url.searchParams)).toEqual({ page: "0", perPage: "100", status: "FAILED", type: "process" });
+  });
+
+  it("an account's `render` jobs can still be listed, and one names its template", async () => {
+    const job = {
+      id: "job_r",
+      type: "render",
+      op: "render_template",
+      status: "COMPLETED",
+      templateId: "tpl_1",
+      templateName: "card",
+      templateVersion: 2
+    };
+    fetchMock.mockResolvedValue(okJson({ success: true, data: [job], meta: { page: 0, perPage: 100, total: 1 } }));
+    await jobsCommand.parseAsync(["list", "--type", "render"], { from: "user" });
+    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.get("type")).toBe("render");
+
+    fetchMock.mockResolvedValue(okJson({ success: true, data: job }));
+    console.log.mockClear();
+    await jobsCommand.parseAsync(["get", "job_r"], { from: "user" });
+    const printed = stripVTControlCharacters(console.log.mock.calls.flat().join("\n"));
+    expect(printed).toContain("render_template");
+    expect(printed).toContain("card v2 (tpl_1)");
   });
 });

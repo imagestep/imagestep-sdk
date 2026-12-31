@@ -97,12 +97,9 @@ group does not.
 file's — `imagestep image --help` lists what the API offers today, and a deterministic op added to the
 API appears here without a CLI release.
 `read_metadata` is not generated; AI ops are not here at all — they are jobs (`jobs`), because a job
-is what pays for the retry, settlement and cancellation a provider call needs. Three fixed
-subcommands: `run --preset <id|slug>` (a saved deterministic preset), `metadata` (EXIF / GPS /
-dimensions / SHA-1) and `render --template <id|id@version> --data <json|@file> --out <file.png>`
-(`POST /api/v1/images/render`: one row of data through a template into one PNG, retried like the
-rest; for many rows submit `jobs submit --op render_template --template-id … --items …`). `render`, the `template`
-group and the `render_template` op are deprecated and [go on 2027-04-15](https://imagestep.dev/docs/changelog?utm_source=npm&utm_medium=cli-readme#2026-12-31-render-template).
+is what pays for the retry, settlement and cancellation a provider call needs. Two fixed
+subcommands: `run --preset <id|slug>` (a saved deterministic preset) and `metadata` (EXIF / GPS /
+dimensions / SHA-1).
 
 Behaviours to know:
 
@@ -110,7 +107,7 @@ Behaviours to know:
   before `login`; running one without a key fails with "Not logged in". When the API is unreachable
   the group holds only `run` and `metadata`. The catalogue is fetched only for the `image` group
   itself — running an op, or `image` / `image -h` / `image --help` / `image <op> --help` — never for
-  another command's help nor the fixed `metadata` / `run` / `render`, and it is given 3 s, not the 30 s
+  another command's help nor the fixed `metadata` / `run`, and it is given 3 s, not the 30 s
   of every other call, before the group parses without it.
 - **Startup loads only what the command uses**: `cli-highlight` (terminal JSON / YAML),
   `undici` (self-signed TLS), `file-type` (MIME detection) and `open` (`login`) are loaded
@@ -165,7 +162,6 @@ One file per group under `src/commands/`. The table lists subcommands and the fl
 | `asset` | `upload <paths...>` (`-c, --collection <name>`; `--tags <a,b>`; `--concurrency` default 3; `-m, --mime-type <types...>` filter) · `list` (`-v, --view all\|published` · `-c, --collection` · `--tag` · `--mime` · `--source` · `--min/max-width` · `--min/max-height` · `--taken-from/-to` · `-q, --query` · `-p, --page` 0 · `-s, --per-page` 100 · `-a, --all` walks every page (following `meta.nextCursor`; not with `--page`) · `--cursor <c>` reads on from the `More: --cursor …` line the previous page printed (not with `--page`; with `--all` it walks on from there); filters stack) · `from-url <urls...> [-c, --collection <name>] [--tags <a,b>]` (`POST /api/v1/assets/from-url`: the service fetches each public URL; batches of 20; each URL succeeds or fails on its own with its `code` / `retryable`, and any failure exits 1) · `collections [-q <text>]` (your collections with their asset counts, most recently added to first) · `rename-collection <from> <to>` (moves every asset; `""` takes them out) · `get` · `download [--variant readable\|original\|preview] [-f <file>]` · `set-collection <ids...> -c <name>` (required; `""` takes them out) · `tag --tags <a,b>` (required; replaces the tags, `""` clears them) · `publish [--off]` · `delete <ids...> [-y]` (permanent — no trash, no restore) |
 | `jobs` | `list` (`--status` · `--type` · `-p, --page` · `-s, --per-page` · `-a, --all` · `--cursor`) · `get` (`-o pretty\|json\|yaml`, default `pretty`, no table) · `estimate` · `submit [--wait [--timeout <s>]]` · `wait <id> [--timeout <s>]` · `outputs <id> [--download <dir> [--concurrency <n>]]` · `resume` · `cancel` |
 | `preset` | Saved, versioned lists of steps: `list [-f user\|builtin]` · `get <slug\|id\|slug@version>` · `create [-f <preset.json>] [-n <name> -s <steps> --slug --description]` (`-f` takes a whole preset as it is printed — a `/docs/recipes` block, or `get -o json`; the id, version and a `builtin-` slug are dropped, and flags override the rest) · `update <slug> [-f] [flags]` (new steps or subjects are a new version; what you leave out carries over) · `delete <slug> [-y]` · `delete-version <slug> <version> [-y]` (drops that one version: `slug@version` answers 404 from then on and its number is never reused; it is how you make room at the 50-version limit; the current version cannot be deleted)· `import <json>` (a list of them). Built-ins (`builtin-preset-*`) are read-only |
-| `template` | **Deprecated, [goes on 2027-04-15](https://imagestep.dev/docs/changelog?utm_source=npm&utm_medium=cli-readme#2026-12-31-render-template).** The input of `render_template`: `list [-f builtin\|user]` · `get <id\|id@version>` · `versions <id>` · `create [-f <doc.json>] [--name --html <s\|@file> --css <s\|@file> --width --height --variables a,b --slug]` (takes the shape `get -o json` prints; the ids, slug and version the service assigns are dropped) · `update <id> [-f] [flags]` (a new version; what you leave out carries over) · `delete <id> [-y]` · `import <file>`. Built-ins (`builtin-template-*`) are read-only — PUT / DELETE answer 403 |
 | `models` | `list [-m ai_image\|analyze]` (default `ai_image`) |
 | `ops` | **No login needed** (`GET /api/v1/ops` is public): `list` (op · kind · job type · ✓ when it also runs on the sync lane · pricing basis · price) · `get <op>` (the full entry — parameter contract and pricing; `-o table` prints one parameter per row) |
 | `webhook` | Register a URL and stop polling ([imagestep.dev/docs/webhooks](https://imagestep.dev/docs/webhooks?utm_source=npm&utm_medium=cli-readme)): `list` (secret masked as `secretHint`) · `get <id>` · `create --url <https://…> [--events a,b] [--description]` · `update <id> [--url] [--events] [--description] [--enable\|--disable]` (`--enable` is the way back after an automatic disable) · `delete <id> [-y]` · `rotate-secret <id>` · `test <id>` (a synthetic `webhook.test` delivery now; exit 1 unless `DELIVERED`) · `deliveries <id> [-p] [-s]` (attempts, receiver status, error, next retry — where to look when an event did not arrive). **The signing secret is printed only by `create` and `rotate-secret`, once**; loopback and private-address URLs are refused by the service |
@@ -176,13 +172,12 @@ One file per group under `src/commands/`. The table lists subcommands and the fl
 
 **`jobs submit` / `estimate` take an `--op` from the catalogue** (`GET /api/v1/ops`; the service
 derives the job type from it, so `--type` is not sent alongside), or the job-type + preset vocabulary:
-`--op <op>` · `--type <ai-generate|ai-edit|parse|process|render|chain>` (only without `--op`;
+`--op <op>` · `--type <ai-generate|ai-edit|parse|process|chain>` (only without `--op`;
 a `--preset-id` decides it, else `ai-generate`) · `--asset-ids <a,b,c>` ·
 `--count` · `--preset-id` · `-m, --model` · `-p, --prompt` (`@path` reads a file) · `--params <json>` ·
 `-c, --collection` (where the outputs go; default the input's) · `--preset <json>` (an inline process pipeline) ·
-`--variants <json>` (one output per entry, merged over `--params`: a whole set of sizes in one job) ·
-`--template-id <id|id@version>` + `--items <json>` (`render_template`: one image per row). Every JSON flag takes a
-string or a file path; the service validates them (≤ 20 variants, ≤ 500 rows) and names the field on a 400.
+`--variants <json>` (one output per entry, merged over `--params`: a whole set of sizes in one job). Every JSON flag takes a
+string or a file path; the service validates them (≤ 20 variants) and names the field on a 400.
 Every output is a new asset: a job never overwrites the asset it read, and there is no `--mode` to choose.
 `estimate` is the same request with `?dryRun=true`: priced and validated, nothing created. Its
 `--image-count <n>` prices images you have not uploaded yet, as that many more `--asset-ids` — `submit`

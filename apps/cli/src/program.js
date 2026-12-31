@@ -9,7 +9,6 @@ import modelsCommand from "./commands/models.js";
 import opsCommand from "./commands/ops.js";
 import presetCommand from "./commands/preset.js";
 import skillCommand from "./commands/skill.js";
-import templateCommand from "./commands/template.js";
 import usageCommand from "./commands/usage.js";
 import webhookCommand from "./commands/webhook.js";
 
@@ -26,7 +25,7 @@ export function buildProgram() {
 
   program
     .name("imagestep")
-    .description("ImageStep CLI - image ops, presets, jobs, assets, templates and webhooks from the terminal")
+    .description("ImageStep CLI - image ops, presets, jobs, assets and webhooks from the terminal")
     .version(version)
     // Read before parsing, in utils/logger.js, so the colours of everything printed go with it (#828).
     .option("--no-color", "no colour in the output (NO_COLOR=1 does the same)");
@@ -36,7 +35,6 @@ export function buildProgram() {
   program.addCommand(assetCommand);
   program.addCommand(modelsCommand);
   program.addCommand(presetCommand);
-  program.addCommand(templateCommand);
   program.addCommand(jobsCommand);
   program.addCommand(imageCommand);
   program.addCommand(opsCommand);

@@ -21,8 +21,6 @@ export type JobItem = components["schemas"]["JobItem"];
 export type JobRequest = components["schemas"]["JobRequest"];
 export type OpDefinition = components["schemas"]["OpDefinition"];
 export type PresetData = components["schemas"]["PresetData"];
-export type TemplateData = components["schemas"]["TemplateData"];
-export type TemplateSummary = components["schemas"]["TemplateSummary"];
 export type ModelDTO = components["schemas"]["ModelDTO"];
 export type WebhookEndpoint = components["schemas"]["WebhookEndpoint"];
 export type WebhookDelivery = components["schemas"]["WebhookDeliverySummary"];
@@ -65,7 +63,6 @@ export type OpName =
   | "blur_region"
   | "adjust"
   | "flatten"
-  | "render_template"
   | "read_metadata";
 
 /**
@@ -115,16 +112,6 @@ export interface RunOptions {
   parameters?: Record<string, unknown>;
   /** Run the op once per entry, one asset each; each entry's `parameters` merge over the top-level ones. Deterministic ops only (contract §8). */
   variants?: Array<{ name?: string; parameters?: Record<string, unknown> }>;
-  /**
-   * `render_template` only: the template, as an id or `id@version` (imagestep#391).
-   * @deprecated goes on 2027-04-15 — https://imagestep.dev/docs/changelog#2026-12-31-render-template
-   */
-  templateId?: string;
-  /**
-   * `render_template` only: one object of the template's variables per image it makes.
-   * @deprecated goes on 2027-04-15 — https://imagestep.dev/docs/changelog#2026-12-31-render-template
-   */
-  items?: Array<Record<string, unknown>>;
   /** Removed (imagestep#331): every output is a new asset and a job never overwrites its input. The service answers `400 invalid_param` to it. */
   mode?: never;
   /** The collection the outputs go in; without one, an output made from an asset is in that asset's collection. */
@@ -382,15 +369,6 @@ declare class Images {
   transform(op: OpName | string | null, input?: TransformInput): Promise<Uint8Array | SyncUrlResult>;
   /** `transform`, plus the `contentType` and the size the service measured (imagestep#95). */
   transformResult(op: OpName | string | null, input?: TransformInput): Promise<TransformResult>;
-  /**
-   * One template row → one PNG. A batch is a job: `ops.run("render_template", { templateId, items })`.
-   * @deprecated goes on 2027-04-15 — https://imagestep.dev/docs/changelog#2026-12-31-render-template
-   */
-  render(
-    templateId: string,
-    data?: Record<string, unknown>,
-    opts?: { signal?: AbortSignal }
-  ): Promise<Uint8Array | Record<string, unknown>>;
   /** EXIF, GPS, dimensions, format and SHA-1. Free, and it stores nothing. */
   metadata(file: string | Blob | ArrayBuffer | Uint8Array, opts?: { signal?: AbortSignal }): Promise<ImageMetadata>;
 }
@@ -510,27 +488,6 @@ export interface JobListParams {
   createdTo?: number | string;
 }
 
-/**
- * Render templates (imagestep#24 / #234): versioned — `update` saves `version + 1`, and `id@version` reads or renders one frozen version.
- * @deprecated goes on 2027-04-15, and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template
- */
-declare class Templates {
-  /** One page; rows carry no `html` / `css` — `get(id)` returns the whole document (imagestep#497). */
-  list(
-    filter?: "builtin" | "user",
-    params?: { page?: number; perPage?: number; cursor?: string }
-  ): Promise<{ items: TemplateSummary[]; meta: PageMeta }>;
-  /** Every template, a row at a time, paging as it goes. */
-  iterate(filter?: "builtin" | "user"): AsyncGenerator<TemplateSummary, void, undefined>;
-  get(id: string): Promise<TemplateData>;
-  versions(id: string): Promise<TemplateData[]>;
-  create(template: TemplateData): Promise<TemplateData>;
-  /** A new version from only what changes — the service merges the body over the current one (imagestep#376). */
-  update(id: string, template: Partial<TemplateData>): Promise<TemplateData>;
-  delete(id: string): Promise<void>;
-  import(templates: TemplateData[]): Promise<components["schemas"]["BatchImportResultDTOTemplateData"]>;
-}
-
 declare class Presets {
   /** Rows carry no `versions` unless `includeVersions` is set; `versionCount` says how many there are (imagestep#444). */
   list(filter?: "builtin" | "user", opts?: { includeVersions?: boolean }): Promise<PresetData[]>;
@@ -645,8 +602,6 @@ export class ImageStep {
   assets: Assets;
   jobs: Jobs;
   presets: Presets;
-  /** @deprecated goes on 2027-04-15 — https://imagestep.dev/docs/changelog#2026-12-31-render-template */
-  templates: Templates;
   models: Models;
   webhooks: Webhooks;
   usage: Usage;

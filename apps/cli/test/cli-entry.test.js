@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { needsCatalogue } from "../src/commands/image.js";
+import { buildProgram } from "../src/program.js";
 
 /**
  * The entry point is the one file no other test touches, and its two defects were both invisible to
@@ -36,6 +37,12 @@ describe("imagestep entry point", () => {
     const error = await run(process.execPath, [bin, "not-a-command"]).catch((e) => e);
     expect(error.code).toBe(1);
     expect(error.stderr).toContain("Invalid command");
+  });
+
+  it("has no template rendering: no `template` group, no `image render`", () => {
+    const { commands } = buildProgram();
+    expect(commands.map((c) => c.name())).not.toContain("template");
+    expect(commands.find((c) => c.name() === "image").commands.map((c) => c.name())).not.toContain("render");
   });
 });
 

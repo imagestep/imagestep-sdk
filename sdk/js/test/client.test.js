@@ -736,61 +736,6 @@ describe("assets.download (#233)", () => {
   });
 });
 
-describe("templates (#234)", () => {
-  it("lists a page of summaries and iterates every page (#497)", async () => {
-    const pages = [];
-    const fetchImpl = vi.fn(async (url) => {
-      const at = new URL(url).searchParams.get("cursor") === "c1" ? 1 : 0;
-      pages.push(new URL(url).search);
-      return new Response(
-        JSON.stringify({
-          success: true,
-          data: [{ id: `tpl_${at}`, name: "card" }],
-          meta: { perPage: 1, hasMore: at === 0, nextCursor: at === 0 ? "c1" : null }
-        }),
-        { headers: { "content-type": "application/json" } }
-      );
-    });
-    const templates = client(fetchImpl).templates;
-
-    const first = await templates.list("user", { perPage: 1 });
-    expect(first.items.map((t) => t.id)).toEqual(["tpl_0"]);
-    expect(first.meta.hasMore).toBe(true);
-    const all = [];
-    for await (const t of templates.iterate("user")) all.push(t.id);
-    expect(all).toEqual(["tpl_0", "tpl_1"]);
-    expect(pages[0]).toBe("?filter=user&perPage=1");
-  });
-
-  it("speaks every template route, and one version is addressed as id@version", async () => {
-    const calls = [];
-    const fetchImpl = vi.fn(async (url, init) => {
-      calls.push([init.method, url.replace("https://api.test", ""), init.body]);
-      return init.method === "DELETE" ? new Response(null, { status: 204 }) : envelope({ id: "tpl_1", version: 2 });
-    });
-    const templates = client(fetchImpl).templates;
-
-    await templates.list("user");
-    await templates.get("tpl_1@1");
-    await templates.versions("tpl_1");
-    await templates.create({ name: "card", html: "<h1>{{ title }}</h1>", width: 600, height: 300 });
-    await templates.update("tpl_1", { name: "card", html: "<h2>{{ title }}</h2>", width: 600, height: 300 });
-    await templates.delete("tpl_1");
-    await templates.import([{ name: "card", html: "<p></p>", width: 1, height: 1 }]);
-
-    expect(calls.map(([method, path]) => `${method} ${path}`)).toEqual([
-      "GET /api/v1/templates?filter=user",
-      "GET /api/v1/templates/tpl_1%401",
-      "GET /api/v1/templates/tpl_1/versions",
-      "POST /api/v1/templates",
-      "PUT /api/v1/templates/tpl_1",
-      "DELETE /api/v1/templates/tpl_1",
-      "POST /api/v1/templates/import"
-    ]);
-    expect(JSON.parse(calls[3][2]).html).toBe("<h1>{{ title }}</h1>");
-  });
-});
-
 describe("presets (#247)", () => {
   it("speaks every preset route, and a version rides on the path", async () => {
     const calls = [];
@@ -974,13 +919,12 @@ describe("walking a listing", () => {
     expect(await Array.fromAsync(client(none).jobs.iterate({ status: "FAILED" }))).toEqual([]);
   });
 
-  it("every listing has one: collections, jobs, items, reports, templates and an endpoint's deliveries", async () => {
+  it("every listing has one: collections, jobs, items, reports and an endpoint's deliveries", async () => {
     for (const walk of [
       (c) => c.assets.iterateCollections({ q: "sh" }),
       (c) => c.jobs.iterate({ type: "process" }),
       (c) => c.jobs.iterateItems("job_1", { status: "FAILED" }),
       (c) => c.agent.iterateReports(),
-      (c) => c.templates.iterate("user"),
       (c) => c.webhooks.iterateDeliveries("whe_1")
     ]) {
       const fetchImpl = pages(
