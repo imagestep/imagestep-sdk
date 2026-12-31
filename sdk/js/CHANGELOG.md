@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/),
 and before 1.0 a minor version may change the interface.
 
-## Unreleased
+## 0.3.0 — 2026-12-31
 
 ### Changed
 
@@ -24,6 +24,13 @@ and before 1.0 a minor version may change the interface.
 - The generated types follow the API: `StageUploadResponse` has no `error` and an import's result has no `errors`
   ([API changelog](https://imagestep.dev/docs/changelog#2026-12-31-per-row-failures)). Read `failure`, and `failures` on
   what `presets.import()` / `templates.import()` answer. The client itself has read `failure` since 0.2.0.
+
+### Added
+
+- The generated types have the fields the API has gained since 0.2.0: `aiGenerated` on an asset (an AI model made it, or it
+  was made from one a model made); `downgrade` on a job item (the output comes from the rendering embedded in a RAW
+  file, not from its sensor data); `deprecation` on a model that is being retired, and `details` on a dry run's warning
+  about one.
 
 ### Deprecated
 

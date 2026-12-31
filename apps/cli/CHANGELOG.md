@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/),
 and before 1.0 a minor version may change the interface.
 
-## Unreleased
+## 0.2.0 — 2026-12-31
 
 ### Changed
 
@@ -18,6 +18,21 @@ and before 1.0 a minor version may change the interface.
 - `imagestep template`, `imagestep image render` and `--op render_template`: the API drops template rendering on
   2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template. They
   work until then; save the templates you want to keep with `imagestep template get <id> -o json`.
+
+### Fixed
+
+- `asset upload <directory>` takes a directory of any size. One of about 150,000 files or more ended the CLI with
+  `Maximum call stack size exceeded` before anything was uploaded.
+- `login` answers a callback request it cannot parse with a 400 and goes on waiting. Such a request, which any page open in
+  your browser could send, used to end the CLI in the middle of a login.
+
+### Security
+
+- **Breaking:** a key that `login` stored is sent only to the server that issued it. With `IMAGESTEP_BASE_URL` set to any
+  other host the CLI used to send it there; it now sends `IMAGESTEP_API_KEY`, or nothing and says why. A base URL that
+  names one of the CLI's own environments still selects it, stored key included.
+- **Breaking:** an `http://` base URL is refused before a request is made, unless it is this machine (`localhost`,
+  `127.0.0.1`, `[::1]`, `*.localhost`): a key would cross the network in the clear.
 
 ## 0.1.2 — 2026-10-24
 
