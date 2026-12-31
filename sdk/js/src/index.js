@@ -1349,7 +1349,7 @@ class Presets {
  * Render templates (imagestep#24): HTML/CSS with `{{ var }}` placeholders that `images.render(templateId, data)` and the
  * `render_template` op turn into PNGs (#234 — the SDK could render one and not make one). Versioned: `update` never
  * edits in place, it saves `version + 1` and keeps the previous one readable as `{id}@{version}`, the spelling
- * `render` accepts to pin a version.
+ * `render` accepts to pin a version. Deprecated: the routes go on 2027-04-15 (imagestep#1128).
  */
 class Templates {
   constructor(client) {

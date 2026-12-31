@@ -6,6 +6,12 @@ and before 1.0 a minor version may change the interface.
 
 ## Unreleased
 
+### Deprecated
+
+- `client.templates`, `client.images.render()` and `ops.run("render_template", …)`: the API drops template rendering on
+  2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template. They
+  work until then; save the templates you want to keep from `templates.get(template_id)`.
+
 ### Security
 
 - Every id in a request path is percent-encoded (`@` kept, for `slug@version`). An id was pasted into the path as

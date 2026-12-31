@@ -624,7 +624,10 @@ export interface paths {
         put?: never;
         /**
          * Render one template row synchronously
-         * @description A template plus ONE row of data becomes one PNG, returned directly. Nothing is
+         * @deprecated
+         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+         *
+         *     A template plus ONE row of data becomes one PNG, returned directly. Nothing is
          *     stored: no job, no asset, no public URL.
          *
          *     `templateId` accepts `id@version` to pin a version, exactly as the job form does.
@@ -731,7 +734,6 @@ export interface paths {
          *     - `{"op": "remove_bg", "assetIds": ["ast_…"]}`
          *     - `{"op": "resize", "assetIds": ["ast_…"], "parameters": {"width": 1200}}`
          *     - `{"op": "generate", "prompt": "a red bicycle on white", "count": 2}`
-         *     - `{"op": "render_template", "templateId": "builtin-template-og-image", "items": [{"title": "Hello"}]}`
          *     A parameter outside the op's contract is `400 invalid_param` naming it, before any credit is touched.
          *
          *     **presetId** runs a saved preset (`GET /api/v1/presets`) by slug or id, or `slug@version` to pin
@@ -1179,7 +1181,10 @@ export interface paths {
         };
         /**
          * List templates
-         * @description Built-in templates first, then the caller's own, most recently updated first, a page at a time.
+         * @deprecated
+         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+         *
+         *     Built-in templates first, then the caller's own, most recently updated first, a page at a time.
          *     Each row is the current version without its html and css — read one with
          *     GET /api/v1/templates/{id}, which is also the document POST /api/v1/templates/import takes back.
          *
@@ -1189,7 +1194,10 @@ export interface paths {
         put?: never;
         /**
          * Create a template
-         * @description Creates version 1 and answers `201` with it. `name`, `html`, `width` and `height` are required. `html` ≤ 256 KB and `css` ≤ 128 KB (UTF-8 bytes), `width` / `height` 1–4096 px; anything outside is `400 invalid_param` naming the field. `variables` defaults to the `{{ … }}` names found in the html and css. Each account may own at most 200 templates (`422 resource_limit_exceeded`).
+         * @deprecated
+         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+         *
+         *     Creates version 1 and answers `201` with it. `name`, `html`, `width` and `height` are required. `html` ≤ 256 KB and `css` ≤ 128 KB (UTF-8 bytes), `width` / `height` 1–4096 px; anything outside is `400 invalid_param` naming the field. `variables` defaults to the `{{ … }}` names found in the html and css. Each account may own at most 200 templates (`422 resource_limit_exceeded`).
          *
          *     Rendering is `POST /api/v1/jobs {"op": "render_template", "templateId": …, "items": [...]}`, or one row now with `POST /api/v1/images/render`.
          */
@@ -1209,7 +1217,10 @@ export interface paths {
         };
         /**
          * Get a template (or one frozen version of it)
-         * @description `{id}` is a template id (or your own slug) for the current version, or `{id}@{version}` for one
+         * @deprecated
+         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+         *
+         *     `{id}` is a template id (or your own slug) for the current version, or `{id}@{version}` for one
          *     specific version — the same spelling `render_template` accepts as `templateId`, so what a job
          *     rendered with can always be read back. Built-ins have exactly one version.
          *
@@ -1219,7 +1230,10 @@ export interface paths {
         get: operations["get_1"];
         /**
          * Update a template (new version)
-         * @description Send only what changes: the body is merged over the current version, and a field it leaves out
+         * @deprecated
+         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+         *
+         *     Send only what changes: the body is merged over the current version, and a field it leaves out
          *     keeps its value (`{"width": 1080, "height": 1080}` is a whole update); `""` empties `css` or
          *     `description`. `variables`, when not sent, stay as they are unless `html` or `css` changes, and
          *     are then derived from the new markup. Same limits as create. Never edits in place: the template
@@ -1231,7 +1245,10 @@ export interface paths {
         post?: never;
         /**
          * Delete a template
-         * @description Deletes the template and every version of it. A render job already rendering keeps the bytes it was handed; one still queued behind the account's other jobs fails unstarted (`invalid_state`). Built-in ids are 403.
+         * @deprecated
+         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+         *
+         *     Deletes the template and every version of it. A render job already rendering keeps the bytes it was handed; one still queued behind the account's other jobs fails unstarted (`invalid_state`). Built-in ids are 403.
          */
         delete: operations["delete_1"];
         options?: never;
@@ -1248,7 +1265,10 @@ export interface paths {
         };
         /**
          * List a template's versions
-         * @description Every version ever saved, newest first, each as a full document — html and css included — whose
+         * @deprecated
+         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+         *
+         *     Every version ever saved, newest first, each as a full document — html and css included — whose
          *     `id` is `{id}@{version}` and which has no `slug`, `description` or `updatedAt`. Not paged: a
          *     template's history is one answer. A built-in answers with its one current document.
          */
@@ -1272,7 +1292,10 @@ export interface paths {
         put?: never;
         /**
          * Import templates
-         * @description Takes a list of template documents — what GET /api/v1/templates/{id} returns, one per template —
+         * @deprecated
+         * @description Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
+         *
+         *     Takes a list of template documents — what GET /api/v1/templates/{id} returns, one per template —
          *     and creates each as a new template at version 1: history and slug are not carried over (the slug
          *     is made from the name, with a numeric suffix when it is taken). The list rows of
          *     GET /api/v1/templates carry no html, so they are not an export.
@@ -3714,7 +3737,8 @@ export interface components {
              */
             imageCount?: number;
             /**
-             * @description render_template: one object of template variables per output image (≤ 500). May also be given as `parameters.items`.
+             * @deprecated
+             * @description render_template: one object of template variables per output image (≤ 500). May also be given as `parameters.items`. Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
              * @example [
              *       {
              *         "site": "imagestep.dev",
@@ -3756,7 +3780,8 @@ export interface components {
             /** @description With `steps` only: the subjects a preset stores — reference images plus the locked words, applied to every `generate` / `edit` step, with `{{subject.<name>}}` in a prompt expanding to the descriptor. Checked as a preset's are (your own DONE assets, at most 4 subjects, and a generate or edit step to read them). The job records them. */
             subjects?: components["schemas"]["Subject"][];
             /**
-             * @description render_template: the template to render — an id, or `id@version` to pin one version. May also be given as `parameters.templateId`.
+             * @deprecated
+             * @description render_template: the template to render — an id, or `id@version` to pin one version. May also be given as `parameters.templateId`. Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
              * @example builtin-template-og-image
              */
             templateId?: string;

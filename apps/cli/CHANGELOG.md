@@ -4,6 +4,14 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/),
 and before 1.0 a minor version may change the interface.
 
+## Unreleased
+
+### Deprecated
+
+- `imagestep template`, `imagestep image render` and `--op render_template`: the API drops template rendering on
+  2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template. They
+  work until then; save the templates you want to keep with `imagestep template get <id> -o json`.
+
 ## 0.1.2 — 2026-10-24
 
 ### Added

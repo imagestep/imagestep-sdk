@@ -859,7 +859,7 @@ class Images(_ImagesCore):
         return self._client.request_binary_result(path, content=data, content_type=mime)
 
     def render(self, template_id: str, data: dict[str, Any] | None = None) -> bytes | dict[str, Any]:
-        """One template row -> one PNG. A batch is a job."""
+        """One template row -> one PNG. A batch is a job. Deprecated: goes on 2027-04-15 (see `Templates`)."""
         return self._client.request_binary(
             "/api/v1/images/render", json_body={"templateId": template_id, "data": data or {}}
         )
@@ -910,7 +910,8 @@ class Ops:
         JobFailedError if it did not complete. `dry_run=True` returns the cost estimate, and `image_count` with it prices
         images not stored yet as that many more `asset_ids` (imagestep#586). Every output is a new
         asset: a job never overwrites the one it read (imagestep#331). `render_template` takes no assets: `template_id`
-        (an id, or `id@version`) and `items`, one dict of variables per image (imagestep#391)."""
+        (an id, or `id@version`) and `items`, one dict of variables per image (imagestep#391); the op is deprecated and goes
+        on 2027-04-15."""
         rest = {"prompt": prompt, "count": count, "model": model, "parameters": parameters, "variants": variants, "templateId": template_id, "items": items, "imageCount": image_count, "retentionDays": retention_days}
         body = _run_body(op, asset_ids, collection, rest)
         if dry_run:
@@ -1537,7 +1538,9 @@ class Presets:
 class Templates:
     """Render templates (imagestep#24 / #234): HTML/CSS with `{{ var }}` placeholders that `images.render(template_id, data)`
     and the `render_template` op turn into PNGs. Versioned — `update` saves `version + 1` and keeps the previous one
-    readable (and renderable) as `{id}@{version}`."""
+    readable (and renderable) as `{id}@{version}`.
+
+    Deprecated: goes on 2027-04-15, and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template"""
 
     def __init__(self, client: ImageStep):
         self._client = client
@@ -1875,7 +1878,7 @@ class AsyncImages(_ImagesCore):
         return await self._client.request_binary_result(path, content=data, content_type=mime)
 
     async def render(self, template_id: str, data: dict[str, Any] | None = None) -> bytes | dict[str, Any]:
-        """One template row -> one PNG. A batch is a job."""
+        """One template row -> one PNG. A batch is a job. Deprecated: goes on 2027-04-15 (see `Templates`)."""
         return await self._client.request_binary(
             "/api/v1/images/render", json_body={"templateId": template_id, "data": data or {}}
         )

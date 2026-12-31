@@ -1411,10 +1411,10 @@ export function createServer(options) {
   server.registerTool(
     "transform",
     {
-      title: "Run one atomic op on assets, or render a template",
+      title: "Run one atomic op on assets",
       annotations: WRITE_TOOL,
       description:
-        "Apply one operation to one or more images, or render a template: " +
+        "Apply one operation to one or more images: " +
         catalogue.ops.join(", ") +
         (catalogue.live
           ? ". "
@@ -1427,7 +1427,7 @@ export function createServer(options) {
           : "the answer carries a signed `url` that expires in about five minutes — download it, or run the work as a job if you need a permanent URL. ") +
         "Several images, asset ids, or any AI op run as a job and " +
         "return asset ids and public URLs. Neither mode ever returns image bytes. " +
-        "render_template takes no images: parameters {templateId (id or id@version), items: [one object of template variables per PNG]}. " +
+        "render_template (deprecated, goes on 2027-04-15) takes no images: parameters {templateId (id or id@version), items: [one object of template variables per PNG]}. " +
         "variants gives several outputs from one call as ONE job (e.g. every social size). " +
         "read_metadata costs no credits; a local file stores nothing, but urls are ingested first, so each becomes an asset in the account and counts toward its asset quota. " +
         COST_NOTE,

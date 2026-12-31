@@ -260,7 +260,7 @@ addCommonOptions(imageCommand.commands.find((c) => c.name() === "run"));
 imageCommand
   .command("render")
   .description(
-    "Render one row of data through a template into a PNG — nothing is stored (many rows: jobs submit --op render_template --items)"
+    "Render one row of data through a template into a PNG — nothing is stored (many rows: jobs submit --op render_template --items). Deprecated: goes on 2027-04-15"
   )
   .requiredOption("--template <id>", "Template id, or id@version to pin one")
   .requiredOption("--data <json>", "The template variables for this one image (JSON string, or @path to a JSON file)")

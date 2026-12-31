@@ -1,6 +1,6 @@
 # ImageStep recipes
 
-Five complete, copy-and-ship image pipelines built on [ImageStep](https://imagestep.dev/?utm_source=github&utm_medium=recipes) —
+Four complete, copy-and-ship image pipelines built on [ImageStep](https://imagestep.dev/?utm_source=github&utm_medium=recipes) —
 the image step for your automations: generate, edit, remove background, upscale, convert and read metadata, over a
 REST API with a [JS SDK](https://www.npmjs.com/package/imagestep) and an
 [n8n node](https://www.npmjs.com/package/n8n-nodes-imagestep).
@@ -17,7 +17,6 @@ copy it, change it, ship it.
 | **[social-carousel](social-carousel/)** | sheet rows (`headline`, `subline`) + 1–3 reference images | 4 cards per row, the same character on every one, published, URLs written back | a preset **subject** keeps a character identical across rows and runs |
 | **[product-scenes](product-scenes/)** | 1–3 photos of a product + one scene per line | the same product in every scene, then every ad size of every scene from one job | a subject for a product, and **variants**: many sizes, one call |
 | **[product-trio](product-trio/)** | one product photo | a transparent cut-out, a white packshot and a 1200 px web size, in parallel | upload once, reference by id from every branch |
-| **[templated-cards](templated-cards/)** | sheet rows (`brand`, `title`, `subtitle`, `price`, `cta`) | one 1080×1350 promo card per row, as JPEG, published | an HTML/CSS template rendered once per row, then converted |
 | **[field-photo-ingest](field-photo-ingest/)** | a folder of phone photos (HEIC, JPEG) | each photo filed by EXIF month and GPS, published, plus a manifest CSV | metadata read on upload, a collection per place |
 
 ## Quick start
@@ -35,7 +34,7 @@ export IMAGESTEP_API_KEY=is_sk_…
 To use one recipe in a project of your own, copy its folder and `pnpm add imagestep`.
 
 Every recipe that calls a model takes `--dry-run`: it prices the job, prints the estimate and stops. Run that first.
-The inputs in [`examples/`](examples/) are enough to run all five from zero.
+The inputs in [`examples/`](examples/) are enough to run all four from zero.
 
 ```sh
 pnpm carousel --refs examples/hero.jpg --describe "a woman in her thirties with short silver hair, a navy rain jacket and a mustard beanie" \
@@ -43,8 +42,7 @@ pnpm carousel --refs examples/hero.jpg --describe "a woman in her thirties with 
 pnpm scenes --refs examples/product.jpg --describe "a dark green enamel camping mug with a white rim" \
   --scenes product-scenes/scenes.example.txt --dry-run
 pnpm trio examples/product.jpg --dry-run
-pnpm cards --rows templated-cards/rows.example.csv     # no model step: deterministic ops only
-pnpm ingest examples/field                               # no model either
+pnpm ingest examples/field                               # no model step: metadata, collections and publishing
 ```
 
 Flags, defaults and what each run costs are in that recipe's own README. `IMAGESTEP_BASE_URL` points every script at
@@ -60,7 +58,7 @@ another API host.
 
 ## What it costs
 
-Deterministic ops (`resize`, `pad`, `convert`, `render_template`) are free on paid plans; on Free they count against the
+Deterministic ops (`resize`, `pad`, `convert`) are free on paid plans; on Free they count against the
 monthly allowance, and past it each one is paid from the balance. Reading metadata, uploading, filing and publishing are
 free. AI ops (`generate`,
 `remove_bg`) charge per image at a published USD price. The figure that matters is the one your dry run prints, never

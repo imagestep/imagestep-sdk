@@ -19,7 +19,9 @@ import { client } from "../utils/service.js";
  * the bytes a job rendered with. Built-ins (`builtin-template-*`) are read-only — the 403 on PUT or
  * DELETE is printed as the service words it.
  */
-const templateCommand = new Command("template").description("Manage render templates: HTML/CSS + variables, versioned");
+const templateCommand = new Command("template").description(
+  "Manage render templates: HTML/CSS + variables, versioned (deprecated: goes on 2027-04-15)"
+);
 
 // What a GET carries that a create must not send back: the service assigns these, and a copied
 // `builtin-…` slug is refused outright. Stripping them is what lets `get -o json > t.json` then

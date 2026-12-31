@@ -3579,7 +3579,7 @@ class JobRequest(TypedDict, total=False):
     """
     items: list[dict[str, Any]]
     """
-    render_template: one object of template variables per output image (≤ 500). May also be given as `parameters.items`.
+    render_template: one object of template variables per output image (≤ 500). May also be given as `parameters.items`. Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
     """
     model: str
     """
@@ -3619,7 +3619,7 @@ class JobRequest(TypedDict, total=False):
     """
     templateId: str
     """
-    render_template: the template to render — an id, or `id@version` to pin one version. May also be given as `parameters.templateId`.
+    render_template: the template to render — an id, or `id@version` to pin one version. May also be given as `parameters.templateId`. Deprecated: goes on 2027-04-15 and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template.
     """
     type: Literal['ai-generate', 'ai-edit', 'parse', 'process', 'render', 'chain']
     """

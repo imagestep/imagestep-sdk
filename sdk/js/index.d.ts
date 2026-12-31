@@ -115,9 +115,15 @@ export interface RunOptions {
   parameters?: Record<string, unknown>;
   /** Run the op once per entry, one asset each; each entry's `parameters` merge over the top-level ones. Deterministic ops only (contract §8). */
   variants?: Array<{ name?: string; parameters?: Record<string, unknown> }>;
-  /** `render_template` only: the template, as an id or `id@version` (imagestep#391). */
+  /**
+   * `render_template` only: the template, as an id or `id@version` (imagestep#391).
+   * @deprecated goes on 2027-04-15 — https://imagestep.dev/docs/changelog#2026-12-31-render-template
+   */
   templateId?: string;
-  /** `render_template` only: one object of the template's variables per image it makes. */
+  /**
+   * `render_template` only: one object of the template's variables per image it makes.
+   * @deprecated goes on 2027-04-15 — https://imagestep.dev/docs/changelog#2026-12-31-render-template
+   */
   items?: Array<Record<string, unknown>>;
   /** Removed (imagestep#331): every output is a new asset and a job never overwrites its input. The service answers `400 invalid_param` to it. */
   mode?: never;
@@ -376,7 +382,10 @@ declare class Images {
   transform(op: OpName | string | null, input?: TransformInput): Promise<Uint8Array | SyncUrlResult>;
   /** `transform`, plus the `contentType` and the size the service measured (imagestep#95). */
   transformResult(op: OpName | string | null, input?: TransformInput): Promise<TransformResult>;
-  /** One template row → one PNG. A batch is a job: `ops.run("render_template", { templateId, items })`. */
+  /**
+   * One template row → one PNG. A batch is a job: `ops.run("render_template", { templateId, items })`.
+   * @deprecated goes on 2027-04-15 — https://imagestep.dev/docs/changelog#2026-12-31-render-template
+   */
   render(
     templateId: string,
     data?: Record<string, unknown>,
@@ -501,7 +510,10 @@ export interface JobListParams {
   createdTo?: number | string;
 }
 
-/** Render templates (imagestep#24 / #234): versioned — `update` saves `version + 1`, and `id@version` reads or renders one frozen version. */
+/**
+ * Render templates (imagestep#24 / #234): versioned — `update` saves `version + 1`, and `id@version` reads or renders one frozen version.
+ * @deprecated goes on 2027-04-15, and nothing replaces it — https://imagestep.dev/docs/changelog#2026-12-31-render-template
+ */
 declare class Templates {
   /** One page; rows carry no `html` / `css` — `get(id)` returns the whole document (imagestep#497). */
   list(
@@ -633,6 +645,7 @@ export class ImageStep {
   assets: Assets;
   jobs: Jobs;
   presets: Presets;
+  /** @deprecated goes on 2027-04-15 — https://imagestep.dev/docs/changelog#2026-12-31-render-template */
   templates: Templates;
   models: Models;
   webhooks: Webhooks;

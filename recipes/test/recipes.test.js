@@ -46,7 +46,7 @@ function textFiles(dir) {
 describe("recipes", () => {
   it("found the recipe folders", () => {
     // A filter that stopped matching would leave every check below with nothing to check.
-    expect(RECIPES.length).toBeGreaterThanOrEqual(5);
+    expect(RECIPES.length).toBeGreaterThanOrEqual(4);
   });
 
   it("uses no spelling of an API the recipes no longer run against", () => {

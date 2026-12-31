@@ -12,7 +12,6 @@
     "carousel": "node social-carousel/carousel.mjs",
     "scenes": "node product-scenes/scenes.mjs",
     "trio": "node product-trio/trio.mjs",
-    "cards": "node templated-cards/cards.mjs",
     "ingest": "node field-photo-ingest/ingest.mjs",
     "test": "vitest run"
   },

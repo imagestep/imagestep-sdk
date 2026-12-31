@@ -6,6 +6,12 @@ and before 1.0 a minor version may change the interface.
 
 ## Unreleased
 
+### Deprecated
+
+- `render_template` in `transform`: the API drops the op on 2027-04-15 and nothing replaces it —
+  https://imagestep.dev/docs/changelog#2026-12-31-render-template. It works until then. The tool's title and
+  description no longer offer it.
+
 ### Changed
 
 - **`transform` and `run_preset` no longer publish by default when `file_paths` are among the inputs.** A job over a
