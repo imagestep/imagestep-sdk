@@ -4,7 +4,12 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/),
 and before 1.0 a minor version may change the interface.
 
-## Unreleased
+## 0.3.0 — 2026-12-31
+
+### Added
+
+- A job's outputs carry `downgrade` (`reason`, `source`) when the result was not made from the RAW file's sensor data: a
+  JPEG XL DNG is made from the full-size rendering embedded in it.
 
 ### Deprecated
 
