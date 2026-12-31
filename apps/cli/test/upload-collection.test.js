@@ -109,7 +109,7 @@ describe("asset collections / rename-collection", () => {
         calls.push([url, init?.method || "GET", init?.body ? JSON.parse(init.body) : undefined]);
         const data = url.includes("/rename")
           ? { from: "shoot-01", updated: 3 }
-          : [{ collection: "shoot-01", count: 3, lastCreatedAt: 1_700_000_000_000 }];
+          : [{ collection: "shoot-01", count: 3, lastCreatedAt: "2023-11-14T22:13:20.000Z" }];
         return new Response(JSON.stringify({ success: true, data, meta: { total: 1 } }), {
           headers: { "content-type": "application/json" }
         });
@@ -126,7 +126,7 @@ describe("asset collections / rename-collection", () => {
     const { default: assetCommand } = await import("../src/commands/asset.js");
 
     await assetCommand.parseAsync(["collections", "-q", "shoot", "-o", "json"], { from: "user" });
-    expect(JSON.parse(out)).toEqual([{ collection: "shoot-01", count: 3, lastCreatedAt: 1_700_000_000_000 }]);
+    expect(JSON.parse(out)).toEqual([{ collection: "shoot-01", count: 3, lastCreatedAt: "2023-11-14T22:13:20.000Z" }]);
     await assetCommand.parseAsync(["rename-collection", "shoot-01", ""], { from: "user" });
 
     expect(calls[0][0]).toBe("https://api.test/api/v1/assets/collections?page=0&perPage=100&q=shoot");

@@ -6,6 +6,25 @@ and before 1.0 a minor version may change the interface.
 
 ## Unreleased
 
+### Changed
+
+- **Breaking:** an asset's times are ISO-8601 strings, not epoch milliseconds, because the API's are
+  ([API changelog](https://imagestep.dev/docs/changelog#2026-12-31-asset-times-iso)): `createdAt`, `updatedAt`, `expiresAt`
+  and `takenAt` on an asset, `createdAt` and `expiresAt` on a list row, `lastCreatedAt` on a collection, and `expiresAt` in
+  what `ops.readMetadata()` answers. The generated types say `string`. `new Date(asset.expiresAt)` reads both spellings.
+
+### Removed
+
+- `ModelDTO` (`models.list()`): the snake_case fields, `parameters`, `supported_parameters` and `created` are gone from the
+  API and the generated types ([API changelog](https://imagestep.dev/docs/changelog#2026-12-31-model-fields)). Read the
+  camelCase fields, and `params` (typed `ModelParam`).
+- `WebhookEvent` data: `jobId` on `job.completed` / `job.failed`, `creditsCharged` and `itemIndex` are gone from the API
+  and the generated types ([API changelog](https://imagestep.dev/docs/changelog#2026-12-31-webhook-names)). Read `id`,
+  `actualCredits` and `index`. An item event keeps `jobId`, its job.
+- The generated types follow the API: `StageUploadResponse` has no `error` and an import's result has no `errors`
+  ([API changelog](https://imagestep.dev/docs/changelog#2026-12-31-per-row-failures)). Read `failure`, and `failures` on
+  what `presets.import()` / `templates.import()` answer. The client itself has read `failure` since 0.2.0.
+
 ### Deprecated
 
 - `client.templates`, `client.images.render()` and `ops.run("render_template", …)`: the API drops template rendering on

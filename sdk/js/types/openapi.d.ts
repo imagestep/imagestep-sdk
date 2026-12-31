@@ -24,10 +24,6 @@ export interface paths {
          *     many images one call takes (what bounds a preset's reference images). The exact price of one
          *     request is the dry run.
          *
-         *     The snake_case names, `parameters`, `supported_parameters` and `created` are deprecated and go on
-         *     2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-model-fields): until then every answer
-         *     carries both names, and `Deprecation` / `Sunset` / `Link` headers that say so.
-         *
          *     USE THIS WHEN:
          *     - Choosing a `model` for an AI op, or checking one before a submit
          *     - Checking what a model costs, or how many reference images it takes
@@ -2529,17 +2525,17 @@ export interface components {
             /** @description The collection it is in — an opaque label you chose, matched exactly; absent when it is in none */
             collection?: string;
             /**
-             * Format: int64
-             * @description Epoch millis; the library is listed newest-created first. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+             * Format: date-time
+             * @description When it was created; the library is listed newest-created first.
              */
-            createdAt?: number;
+            createdAt?: string;
             /** @description Why ingest failed — on a FAILED asset only. `retryable: false` is the file itself (`unsupported_format`: not an image this service can read; `invalid_param`): uploading the same bytes fails the same way. `retryable: true` (`internal_error`) is ours: uploading it again may succeed */
             error?: components["schemas"]["ItemError"];
             /**
-             * Format: int64
-             * @description Epoch millis when the asset and its objects are deleted. Stamped at creation from your plan's retention and never recomputed, so a downgrade does not shorten it; an upload that fails ingest expires a day after it was created. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+             * Format: date-time
+             * @description When the asset and its objects are deleted. Stamped at creation from your plan's retention and never recomputed, so a downgrade does not shorten it; an upload that fails ingest expires a day after it was created.
              */
-            expiresAt?: number;
+            expiresAt?: string;
             /** @description Asset ID: `ast_` and 32 hex digits */
             id: string;
             /** @description What the asset is, as ingest measured it */
@@ -2569,15 +2565,15 @@ export interface components {
             /** @description Your own labels, [] when there are none — what GET /api/v1/assets?tag= matches. A default analyze appends the tags and objects it found after yours */
             tags?: string[];
             /**
-             * Format: int64
-             * @description When the picture was taken, epoch millis — the capture time: metadata.DateTimeOriginal, else CreateDate, else GPSDateTime (UTC). What takenFrom / takenTo on GET /api/v1/assets filter. Absent when the image does not say. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+             * Format: date-time
+             * @description When the picture was taken — the capture time: metadata.DateTimeOriginal, else CreateDate, else GPSDateTime (UTC). What takenFrom / takenTo on GET /api/v1/assets filter. Absent when the image does not say.
              */
-            takenAt?: number;
+            takenAt?: string;
             /**
-             * Format: int64
-             * @description Epoch millis of the last change you made to a label — name, collection, tags, published — or the creation time until then. Ingest and analysis do not move it. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+             * Format: date-time
+             * @description The last change you made to a label — name, collection, tags, published — or the creation time until then. Ingest and analysis do not move it.
              */
-            updatedAt?: number;
+            updatedAt?: string;
         };
         /**
          * @description Batch delete request with the asset IDs to delete
@@ -2744,17 +2740,17 @@ export interface components {
             /** @description The collection it is in, if any */
             collection?: string;
             /**
-             * Format: int64
-             * @description Epoch millis; the list is ordered by it, newest first. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+             * Format: date-time
+             * @description When it was created; the list is ordered by it, newest first.
              */
-            createdAt?: number;
+            createdAt?: string;
             /** @description Why ingest failed — on FAILED only (imagestep#734); `retryable` says whether uploading the file again could succeed */
             error?: components["schemas"]["ItemError"];
             /**
-             * Format: int64
-             * @description Epoch millis when the asset and its objects are deleted. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+             * Format: date-time
+             * @description When the asset and its objects are deleted.
              */
-            expiresAt?: number;
+            expiresAt?: string;
             /**
              * Format: int32
              * @description image.height, once ingest measured it; absent before
@@ -2808,11 +2804,6 @@ export interface components {
         BatchImportResultDTOPresetData: {
             /** @description The created resources, as saved, in the order sent */
             data?: components["schemas"]["PresetData"][];
-            /**
-             * @deprecated
-             * @description Deprecated: the same refusals as `failures`, one English line each (`Preset at index 2 'Hero': …`); goes on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-per-row-failures). Read `failures`, which has the index and a `code` to branch on (imagestep#755). Absent when every entry landed.
-             */
-            errors?: string[];
             /** @description One per refused entry, in the order sent: its `index` in what you sent, and why — the fields of an `ItemError` (imagestep#755). Absent when every entry landed. */
             failures?: components["schemas"]["ImportFailure"][];
             /**
@@ -2825,11 +2816,6 @@ export interface components {
         BatchImportResultDTOTemplateData: {
             /** @description The created resources, as saved, in the order sent */
             data?: components["schemas"]["TemplateData"][];
-            /**
-             * @deprecated
-             * @description Deprecated: the same refusals as `failures`, one English line each (`Preset at index 2 'Hero': …`); goes on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-per-row-failures). Read `failures`, which has the index and a `code` to branch on (imagestep#755). Absent when every entry landed.
-             */
-            errors?: string[];
             /** @description One per refused entry, in the order sent: its `index` in what you sent, and why — the fields of an `ItemError` (imagestep#755). Absent when every entry landed. */
             failures?: components["schemas"]["ImportFailure"][];
             /**
@@ -2888,10 +2874,10 @@ export interface components {
              */
             count: number;
             /**
-             * Format: int64
-             * @description Epoch millis the newest asset in it was created; the list is ordered by it, newest first. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+             * Format: date-time
+             * @description When the newest asset in it was created; the list is ordered by it, newest first.
              */
-            lastCreatedAt?: number;
+            lastCreatedAt?: string;
         };
         /** @description A model on its way out, and what replaces it */
         Deprecation: {
@@ -3499,12 +3485,6 @@ export interface components {
              * @description Items that completed
              */
             completedItems: number;
-            /**
-             * Format: int64
-             * @deprecated
-             * @description Deprecated: `actualCredits`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-webhook-names
-             */
-            creditsCharged: number;
             /** @description The job's verdict on its failed items, from the closed set of error codes (§11); absent when no item failed */
             errorCode?: string;
             /**
@@ -3514,11 +3494,6 @@ export interface components {
             failedItems: number;
             /** @description The job, `job_…` — `id` on `GET /jobs/{id}` */
             id: string;
-            /**
-             * @deprecated
-             * @description Deprecated: `id`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-webhook-names
-             */
-            jobId: string;
             /** @description The op it was submitted as, when it was submitted as one */
             op?: string;
             /** @description Whether a resume could help; absent when no item failed */
@@ -3662,12 +3637,6 @@ export interface components {
              * @description The item's position in the job, from 0 — `index` on the job's items
              */
             index: number;
-            /**
-             * Format: int32
-             * @deprecated
-             * @description Deprecated: `index`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-webhook-names
-             */
-            itemIndex: number;
             /** @description The job the item belongs to, `job_…` */
             jobId: string;
             /** @description The op the job was submitted as, when it was submitted as one */
@@ -3959,34 +3928,16 @@ export interface components {
              */
             categories?: string[];
             /**
-             * @deprecated
-             * @description Deprecated: `completionPrice`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            completion_price?: string;
-            /**
              * @description Price per 1M output tokens in USD
              * @example 15.00
              */
             completionPrice?: string;
             /**
              * Format: int32
-             * @deprecated
-             * @description Deprecated: `contextLength`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            context_length?: number;
-            /**
-             * Format: int32
              * @description Maximum context window supported by the model (tokens)
              * @example 128000
              */
             contextLength?: number;
-            /**
-             * Format: int64
-             * @deprecated
-             * @description Deprecated, and goes on 2027-01-12 with no replacement: it was never when the model changed, only a constant per provider. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             * @example 1711500000
-             */
-            created?: number;
             /** @description Present while the model is being retired (apps/service/doc/models.md): when it was announced, the day this service switches, the provider's own shutdown, what it runs as from then — absent when it is refused from then — and the changelog entry. Absent for a model that is not going. A retired model is no longer listed; naming it runs its `successor`. */
             deprecation?: components["schemas"]["Deprecation"];
             /**
@@ -4000,25 +3951,10 @@ export interface components {
              */
             id: string;
             /**
-             * @deprecated
-             * @description Deprecated: `priceRange`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            image_price_range?: string;
-            /**
-             * @deprecated
-             * @description Deprecated: `imageRequired`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            image_required?: boolean;
-            /**
              * @description Whether an input image is required (true), optional (false), or not supported (null)
              * @example true
              */
             imageRequired?: boolean;
-            /**
-             * @deprecated
-             * @description Deprecated: `inputModalities`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            input_modalities?: string[];
             /**
              * @description Input modalities supported by the model
              * @example [
@@ -4027,18 +3963,6 @@ export interface components {
              *     ]
              */
             inputModalities?: string[];
-            /**
-             * Format: int32
-             * @deprecated
-             * @description Deprecated: `maxInputEdge`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            max_input_edge?: number;
-            /**
-             * Format: int32
-             * @deprecated
-             * @description Deprecated: `maxInputImages`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            max_input_images?: number;
             /**
              * Format: int32
              * @description The longest edge, in pixels, of an input image this model is handed: a larger input is turned upright, scaled down to it and re-encoded as WebP with no metadata before the provider sees it. For a model billed per megapixel it is also what the quoted price assumes. Absent for a model that takes no image.
@@ -4063,11 +3987,6 @@ export interface components {
              */
             name?: string;
             /**
-             * @deprecated
-             * @description Deprecated: `outputModalities`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            output_modalities?: string[];
-            /**
              * @description Output modalities supported by the model
              * @example [
              *       "text",
@@ -4075,11 +3994,6 @@ export interface components {
              *     ]
              */
             outputModalities?: string[];
-            /**
-             * @deprecated
-             * @description Deprecated: read `params`, the same declaration in the op catalogue's shape; goes on 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields. A list of `{key, label, type, defaultValue}`, with `options` or `min` / `max` where the value is bounded
-             */
-            parameters?: unknown;
             /** @description What a job's `parameters` may carry on this model, in the op catalogue's shape (`GET /api/v1/ops` → `params`): name → `{type, enum?, min?, max?, default?, title, description?}`. A key not here, or a value outside its `enum` or bounds, is `400 invalid_param`. Empty for an `analyze` model: its two parameters are the op's own */
             params?: {
                 [key: string]: components["schemas"]["ModelParam"];
@@ -4090,25 +4004,10 @@ export interface components {
              */
             priceRange?: string;
             /**
-             * @deprecated
-             * @description Deprecated: `promptPrice`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            prompt_price?: string;
-            /**
              * @description Price per 1M input tokens in USD
              * @example 5.00
              */
             promptPrice?: string;
-            /**
-             * @deprecated
-             * @description Deprecated: `providerPrice`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            provider_price?: string;
-            /**
-             * @deprecated
-             * @description Deprecated: `providerPriceRange`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            provider_price_range?: string;
             /**
              * @description The provider's list price per image in USD, before our markup — the cheapest end when the price has a range. Every model carries one, so our multiple of it can be checked.
              * @example 0.039
@@ -4129,16 +4028,6 @@ export interface components {
              * @example true
              */
             structuredOutput?: boolean;
-            /**
-             * @deprecated
-             * @description Deprecated: `structuredOutput`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            support_structured_output?: boolean;
-            /**
-             * @deprecated
-             * @description Deprecated: `params`' keys, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-             */
-            supported_parameters?: string[];
         };
         /** @description One parameter a model takes — the shape of an op's `params` entry */
         ModelParam: {
@@ -4426,10 +4315,10 @@ export interface components {
             /** @description Why ingest failed — on FAILED only (imagestep#734) */
             error?: components["schemas"]["ItemError"];
             /**
-             * Format: int64
-             * @description When `url` stops working, epoch millis; absent when `url` is. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+             * Format: date-time
+             * @description When `url` stops working; absent when `url` is.
              */
-            expiresAt?: number | null;
+            expiresAt?: string | null;
             /**
              * Format: int32
              * @description Pixel height, once known
@@ -4516,11 +4405,6 @@ export interface components {
              * @example image/jpeg
              */
             contentType?: string;
-            /**
-             * @deprecated
-             * @description Deprecated: `failure.message`, the same words; goes on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-per-row-failures). Read `failure`, which has a `code` to branch on (imagestep#755)
-             */
-            error?: string;
             /** @description Id of the caller's existing asset with the same SHA1 (present only when exists=true) */
             existingAssetId?: string;
             /** @description True when the caller already has an asset with this SHA1. The objectId/url above are still a fresh, EMPTY upload slot: either PUT the bytes and finish-upload as usual, or skip both and use existingAssetId. */

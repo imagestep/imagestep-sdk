@@ -64,7 +64,7 @@ const ASSET = {
   collection: "launch",
   tags: ["hero"],
   publicUrl: "https://cdn.example/ast_out",
-  expiresAt: 1792000000000,
+  expiresAt: "2026-10-14T17:46:40.000Z",
   error: { code: "unsupported_format", message: "not an image", retryable: false }
 };
 
@@ -117,7 +117,7 @@ function fakeClient(overrides = {}) {
     assets: {
       list: vi.fn(async () => ({ items: [ASSET], meta: { page: 0, perPage: 20, total: 25, hasMore: true, nextCursor: "assets-2" } })),
       collections: vi.fn(async () => ({
-        items: [{ collection: "launch", count: 3, lastCreatedAt: 1792000000000 }],
+        items: [{ collection: "launch", count: 3, lastCreatedAt: "2026-10-14T17:46:40.000Z" }],
         meta: { page: 0, perPage: 20, total: 1, hasMore: false, nextCursor: null }
       })),
       publish: vi.fn(async (ids) => ids.map((id) => ({ ...ASSET, id, publicUrl: `https://cdn.example/${id}` })))

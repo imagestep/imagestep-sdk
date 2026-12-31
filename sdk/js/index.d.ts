@@ -28,7 +28,7 @@ export type WebhookEndpoint = components["schemas"]["WebhookEndpoint"];
 export type WebhookDelivery = components["schemas"]["WebhookDeliverySummary"];
 /** The delivery row's own name in the document (imagestep#436); `WebhookDelivery` stays as the word the docs use. */
 export type WebhookDeliverySummary = components["schemas"]["WebhookDeliverySummary"];
-/** A webhook delivery's body — narrow it on `type` and `data` follows (`creditsCharged` on `job.completed`, `itemIndex` on `job.item.failed`). */
+/** A webhook delivery's body — narrow it on `type` and `data` follows (`actualCredits` on `job.completed`, `index` on `job.item.failed`). */
 export type WebhookEvent =
   components["schemas"]["JobEvent"] | components["schemas"]["JobItemEvent"] | components["schemas"]["WebhookTestEvent"];
 export type PageMeta = components["schemas"]["PageMeta"];

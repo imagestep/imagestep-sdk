@@ -215,7 +215,12 @@ describe("ops", () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(
-        envelope([{ collection: "shoot-01", count: 2, lastCreatedAt: 1 }], { total: 1, page: 0, perPage: 20, hasMore: false })
+        envelope([{ collection: "shoot-01", count: 2, lastCreatedAt: "1970-01-01T00:00:00.001Z" }], {
+          total: 1,
+          page: 0,
+          perPage: 20,
+          hasMore: false
+        })
       )
       .mockResolvedValue(envelope({ from: "shoot-01", updated: 2 }));
     const c = client(fetchImpl);
@@ -636,10 +641,7 @@ describe("bulk ingest (#525)", () => {
         return envelope(
           items.map((f, n) =>
             n === 1
-              ? {
-                  failure: { code: "payload_too_large", message: "File exceeds the 100 MB limit", retryable: false, param: "fileSize" },
-                  error: "File exceeds the 100 MB limit"
-                }
+              ? { failure: { code: "payload_too_large", message: "File exceeds the 100 MB limit", retryable: false, param: "fileSize" } }
               : { objectId: `obj${n}`, url: `https://storage.test/obj${n}`, contentType: "image/png" }
           )
         );

@@ -116,13 +116,15 @@ export async function generatedShapes(): Promise<void> {
 export async function webhookEvents(body: string, header: string): Promise<void> {
   const event = await constructWebhookEvent(body, header, "whsec_x");
   if (event.type === "job.completed") {
-    // The names GET /jobs/{id} uses (#753); `creditsCharged` / `jobId` still type-check until their sunset.
+    // The names GET /jobs/{id} uses (#753); the event's own old names are gone (#808).
     const charged: number = event.data.actualCredits;
     const id: string = event.data.id;
     const cancelled: number = event.data.cancelledItems;
     // @ts-expect-error — a job-level event carries no item index
     void event.data.index;
-    void [charged, id, cancelled, event.data.creditsCharged];
+    // @ts-expect-error — `actualCredits`' old name
+    void event.data.creditsCharged;
+    void [charged, id, cancelled];
   } else if (event.type === "job.item.failed") {
     const index: number = event.data.index;
     const code: string | undefined = event.data.errorCode;

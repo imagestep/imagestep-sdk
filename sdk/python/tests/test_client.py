@@ -256,7 +256,7 @@ async def test_async_delete_answers_the_batch_result_for_one_id_and_for_several(
 
 def test_collections_lists_with_the_filter_and_rename_moves_them_none_meaning_out():
     rec = Recorder(
-        envelope([{"collection": "shoot-01", "count": 2, "lastCreatedAt": 1}], {"total": 1, "page": 0, "perPage": 20, "hasMore": False}),
+        envelope([{"collection": "shoot-01", "count": 2, "lastCreatedAt": "1970-01-01T00:00:00.001Z"}], {"total": 1, "page": 0, "perPage": 20, "hasMore": False}),
         envelope({"from": "shoot-01", "updated": 2}),
     )
     c = client(rec)

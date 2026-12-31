@@ -221,9 +221,9 @@ class CollectionSummary(TypedDict, total=False):
     """
     Assets in it — the total GET /api/v1/assets?collection= reports
     """
-    lastCreatedAt: int
+    lastCreatedAt: str
     """
-    Epoch millis the newest asset in it was created; the list is ordered by it, newest first. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+    When the newest asset in it was created; the list is ordered by it, newest first.
     """
 
 
@@ -606,10 +606,6 @@ class JobEventData(TypedDict, total=False):
     """
     Items that completed
     """
-    creditsCharged: Required[int]
-    """
-    Deprecated: `actualCredits`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-webhook-names
-    """
     errorCode: str
     """
     The job's verdict on its failed items, from the closed set of error codes (§11); absent when no item failed
@@ -621,10 +617,6 @@ class JobEventData(TypedDict, total=False):
     id: Required[str]
     """
     The job, `job_…` — `id` on `GET /jobs/{id}`
-    """
-    jobId: Required[str]
-    """
-    Deprecated: `id`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-webhook-names
     """
     op: str
     """
@@ -769,10 +761,6 @@ class JobItemEventData(TypedDict, total=False):
     index: Required[int]
     """
     The item's position in the job, from 0 — `index` on the job's items
-    """
-    itemIndex: Required[int]
-    """
-    Deprecated: `index`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-webhook-names
     """
     jobId: Required[str]
     """
@@ -1143,9 +1131,9 @@ class PreviewUrl(TypedDict, total=False):
     """
     Why ingest failed — on FAILED only (imagestep#734)
     """
-    expiresAt: int | None
+    expiresAt: str | None
     """
-    When `url` stops working, epoch millis; absent when `url` is. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+    When `url` stops working; absent when `url` is.
     """
     height: int | None
     """
@@ -1247,10 +1235,6 @@ class StageUploadResponse(TypedDict, total=False):
     contentType: str
     """
     The Content-Type this presigned URL is signed for (#48). The PUT MUST send exactly this value, and a Content-Length equal to the fileSize you declared — the signature covers both, so any other value is rejected by the object store. It is derived from your file name; you do not choose it.
-    """
-    error: str
-    """
-    Deprecated: `failure.message`, the same words; goes on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-per-row-failures). Read `failure`, which has a `code` to branch on (imagestep#755)
     """
     existingAssetId: str
     """
@@ -2489,17 +2473,17 @@ class AssetSummary(TypedDict, total=False):
     """
     The collection it is in, if any
     """
-    createdAt: int
+    createdAt: str
     """
-    Epoch millis; the list is ordered by it, newest first. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+    When it was created; the list is ordered by it, newest first.
     """
     error: ItemError
     """
     Why ingest failed — on FAILED only (imagestep#734); `retryable` says whether uploading the file again could succeed
     """
-    expiresAt: int
+    expiresAt: str
     """
-    Epoch millis when the asset and its objects are deleted. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+    When the asset and its objects are deleted.
     """
     height: int
     """
@@ -2555,10 +2539,6 @@ class BatchImportResultDTOTemplateData(TypedDict, total=False):
     data: list[TemplateData]
     """
     The created resources, as saved, in the order sent
-    """
-    errors: list[str]
-    """
-    Deprecated: the same refusals as `failures`, one English line each (`Preset at index 2 'Hero': …`); goes on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-per-row-failures). Read `failures`, which has the index and a `code` to branch on (imagestep#755). Absent when every entry landed.
     """
     failures: list[ImportFailure]
     """
@@ -2811,21 +2791,9 @@ class ModelDTO(TypedDict, total=False):
     """
     Price per 1M output tokens in USD
     """
-    completion_price: str
-    """
-    Deprecated: `completionPrice`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
     contextLength: int
     """
     Maximum context window supported by the model (tokens)
-    """
-    context_length: int
-    """
-    Deprecated: `contextLength`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
-    created: int
-    """
-    Deprecated, and goes on 2027-01-12 with no replacement: it was never when the model changed, only a constant per provider. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
     """
     deprecation: Deprecation
     """
@@ -2843,21 +2811,9 @@ class ModelDTO(TypedDict, total=False):
     """
     Whether an input image is required (true), optional (false), or not supported (null)
     """
-    image_price_range: str
-    """
-    Deprecated: `priceRange`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
-    image_required: bool
-    """
-    Deprecated: `imageRequired`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
     inputModalities: list[str]
     """
     Input modalities supported by the model
-    """
-    input_modalities: list[str]
-    """
-    Deprecated: `inputModalities`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
     """
     maxInputEdge: int
     """
@@ -2866,14 +2822,6 @@ class ModelDTO(TypedDict, total=False):
     maxInputImages: int
     """
     Maximum number of input images accepted. null = no image input, 1 = single image, >1 = multi-image
-    """
-    max_input_edge: int
-    """
-    Deprecated: `maxInputEdge`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
-    max_input_images: int
-    """
-    Deprecated: `maxInputImages`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
     """
     mode: Literal['ai_image', 'analyze']
     """
@@ -2887,14 +2835,6 @@ class ModelDTO(TypedDict, total=False):
     """
     Output modalities supported by the model
     """
-    output_modalities: list[str]
-    """
-    Deprecated: `outputModalities`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
-    parameters: Any
-    """
-    Deprecated: read `params`, the same declaration in the op catalogue's shape; goes on 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields. A list of `{key, label, type, defaultValue}`, with `options` or `min` / `max` where the value is bounded
-    """
     params: dict[str, ModelParam]
     """
     What a job's `parameters` may carry on this model, in the op catalogue's shape (`GET /api/v1/ops` → `params`): name → `{type, enum?, min?, max?, default?, title, description?}`. A key not here, or a value outside its `enum` or bounds, is `400 invalid_param`. Empty for an `analyze` model: its two parameters are the op's own
@@ -2907,10 +2847,6 @@ class ModelDTO(TypedDict, total=False):
     """
     Price per 1M input tokens in USD
     """
-    prompt_price: str
-    """
-    Deprecated: `promptPrice`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
     providerPrice: str
     """
     The provider's list price per image in USD, before our markup — the cheapest end when the price has a range. Every model carries one, so our multiple of it can be checked.
@@ -2919,14 +2855,6 @@ class ModelDTO(TypedDict, total=False):
     """
     The provider's list price range in USD across the same span as `priceRange`. Present only for models whose provider price depends on a parameter.
     """
-    provider_price: str
-    """
-    Deprecated: `providerPrice`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
-    provider_price_range: str
-    """
-    Deprecated: `providerPriceRange`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
     series: str
     """
     Provider family derived from the model id prefix
@@ -2934,14 +2862,6 @@ class ModelDTO(TypedDict, total=False):
     structuredOutput: bool
     """
     Whether the model supports JSON schema structured output
-    """
-    support_structured_output: bool
-    """
-    Deprecated: `structuredOutput`, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
-    """
-    supported_parameters: list[str]
-    """
-    Deprecated: `params`' keys, until 2027-01-12. https://imagestep.dev/docs/changelog#2026-10-14-model-fields
     """
 
 
@@ -3317,17 +3237,17 @@ class Asset(TypedDict, total=False):
     """
     The collection it is in — an opaque label you chose, matched exactly; absent when it is in none
     """
-    createdAt: int
+    createdAt: str
     """
-    Epoch millis; the library is listed newest-created first. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+    When it was created; the library is listed newest-created first.
     """
     error: ItemError
     """
     Why ingest failed — on a FAILED asset only. `retryable: false` is the file itself (`unsupported_format`: not an image this service can read; `invalid_param`): uploading the same bytes fails the same way. `retryable: true` (`internal_error`) is ours: uploading it again may succeed
     """
-    expiresAt: int
+    expiresAt: str
     """
-    Epoch millis when the asset and its objects are deleted. Stamped at creation from your plan's retention and never recomputed, so a downgrade does not shorten it; an upload that fails ingest expires a day after it was created. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+    When the asset and its objects are deleted. Stamped at creation from your plan's retention and never recomputed, so a downgrade does not shorten it; an upload that fails ingest expires a day after it was created.
     """
     id: Required[str]
     """
@@ -3369,13 +3289,13 @@ class Asset(TypedDict, total=False):
     """
     Your own labels, [] when there are none — what GET /api/v1/assets?tag= matches. A default analyze appends the tags and objects it found after yours
     """
-    takenAt: int
+    takenAt: str
     """
-    When the picture was taken, epoch millis — the capture time: metadata.DateTimeOriginal, else CreateDate, else GPSDateTime (UTC). What takenFrom / takenTo on GET /api/v1/assets filter. Absent when the image does not say. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+    When the picture was taken — the capture time: metadata.DateTimeOriginal, else CreateDate, else GPSDateTime (UTC). What takenFrom / takenTo on GET /api/v1/assets filter. Absent when the image does not say.
     """
-    updatedAt: int
+    updatedAt: str
     """
-    Epoch millis of the last change you made to a label — name, collection, tags, published — or the creation time until then. Ingest and analysis do not move it. Becomes an ISO-8601 date-time string, like every other time in this API, on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-asset-times-iso)
+    The last change you made to a label — name, collection, tags, published — or the creation time until then. Ingest and analysis do not move it.
     """
 
 
@@ -3861,10 +3781,6 @@ class BatchImportResultDTOPresetData(TypedDict, total=False):
     data: list[PresetData]
     """
     The created resources, as saved, in the order sent
-    """
-    errors: list[str]
-    """
-    Deprecated: the same refusals as `failures`, one English line each (`Preset at index 2 'Hero': …`); goes on 2027-01-12 (https://imagestep.dev/docs/changelog#2026-10-14-per-row-failures). Read `failures`, which has the index and a `code` to branch on (imagestep#755). Absent when every entry landed.
     """
     failures: list[ImportFailure]
     """

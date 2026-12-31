@@ -6,6 +6,13 @@ and before 1.0 a minor version may change the interface.
 
 ## Unreleased
 
+### Changed
+
+- `asset list`, `asset get` and `asset collections` print an asset's times as ISO-8601 strings, because the API sends them
+  so since 2026-12-31 (https://imagestep.dev/docs/changelog#2026-12-31-asset-times-iso); they were epoch milliseconds in
+  `-o json`, `-o yaml` and the `createdAt` column. An installed CLI prints the same, whatever its version: the values are
+  the API's.
+
 ### Deprecated
 
 - `imagestep template`, `imagestep image render` and `--op render_template`: the API drops template rendering on
