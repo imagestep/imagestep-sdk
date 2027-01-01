@@ -43,7 +43,7 @@ does.
 | `@floating-ui/dom` | 1.8.1 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
 | `@floating-ui/react-dom` | 2.1.10 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
 | `@floating-ui/utils` | 0.2.13 | MIT | Copyright (c) 2021-present Floating UI contributors | 1 |
-| `@hookform/resolvers` | 7.0.26 | MIT | Copyright (c) 2019-present Beier(Bill) Luo | 1 |
+| `@hookform/resolvers` | 7.0.29 | MIT | Copyright (c) 2019-present Beier(Bill) Luo | 1 |
 | `@next/env` | 16.5.3 | MIT | Copyright (c) 2025 Vercel, Inc. | 1 |
 | `@next/safe-image-optimization` | 0.0.5 | MIT | Copyright (c) 2026 Vercel, Inc. | 1 |
 | `@radix-ui/react-accessible-icon` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
@@ -220,7 +220,7 @@ for them, and what they ask for in turn.
 
 | Package | Version | License | Copyright | Text |
 | --- | --- | --- | --- | --- |
-| `@hono/node-server` | 2.1.13 | MIT | Copyright (c) 2022 - present, Yusuke Wada and Hono contributors | 1 |
+| `@hono/node-server` | 2.2.0 | MIT | Copyright (c) 2022 - present, Yusuke Wada and Hono contributors | 1 |
 | `@modelcontextprotocol/sdk` | 1.32.3 | MIT | Copyright (c) 2024 Anthropic, PBC | 1 |
 | `accepts` | 2.0.0 | MIT | Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>; Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com> | 1 |
 | `ajv` | 8.20.0 | MIT | Copyright (c) 2015-2021 Evgeny Poberezkin | 1 |
@@ -368,7 +368,7 @@ for them, and what they ask for in turn.
 | `run-applescript` | 7.1.0 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) | 1 |
 | `string-width` | 4.2.3 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com) | 1 |
 | `strip-ansi` | 6.0.1 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com) | 1 |
-| `strtok3` | 10.10.1 | MIT | Copyright © 2026 Borewit | 1 |
+| `strtok3` | 10.11.0 | MIT | Copyright © 2026 Borewit | 1 |
 | `supports-color` | 7.2.0 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com) | 1 |
 | `thenify` | 3.3.1 | MIT | Copyright (c) 2014-2016 Jonathan Ong me@jongleberry.com and contributors | 1 |
 | `thenify-all` | 1.6.0 | MIT | Copyright (c) 2014 Jonathan Ong me@jongleberry.com | 1 |

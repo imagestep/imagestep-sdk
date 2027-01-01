@@ -34,7 +34,8 @@ beforeAll(async () => {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ path: req.url, httpVersion: req.httpVersion }));
   });
-  await new Promise((resolve) => server.listen(0, resolve));
+  // On 127.0.0.1 by name: on every address, somebody else's plain server may have the same port on 127.0.0.1 and answer there
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `https://localhost:${server.address().port}`;
 });
 
