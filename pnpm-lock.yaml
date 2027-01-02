@@ -157,8 +157,8 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@borewit/text-codec@0.2.3':
-    resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
+  '@borewit/text-codec@1.0.0':
+    resolution: {integrity: sha512-pUdMADLizaWPvHsfdzbbOSjVwUoc6giqbMJlqXKNfWL9BlZ6ylKVDtHyb+AexhtlweGIsbobALKvhaBqbcq7fA==}
 
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
@@ -1514,8 +1514,8 @@ packages:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
     engines: {node: '>=0.6'}
 
-  token-types@6.2.1:
-    resolution: {integrity: sha512-FxXI5//am2o0yQYSKpBU+suNWz6sQOL4Mtx8joVCQ506nnf8V/S/l+9iSH2FwDLK4EyHHf0eVv6U3P6okpKWdw==}
+  token-types@6.2.2:
+    resolution: {integrity: sha512-NKp83p861xYP2DLeZ64ZLr2sAge8ihIGMyt6f1Z5StZO52URrNN094/jATTFRWxJ/sIHnV2hhfitEZ83kgHYdA==}
     engines: {node: '>=14.16'}
 
   ts-algebra@2.0.0:
@@ -1733,7 +1733,7 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@borewit/text-codec@0.2.3': {}
+  '@borewit/text-codec@1.0.0': {}
 
   '@colors/colors@1.5.0':
     optional: true
@@ -1998,7 +1998,7 @@ snapshots:
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       strtok3: 10.11.0
-      token-types: 6.2.1
+      token-types: 6.2.2
     transitivePeerDependencies:
       - supports-color
 
@@ -2426,7 +2426,7 @@ snapshots:
     dependencies:
       '@tokenizer/inflate': 0.6.1
       strtok3: 10.11.0
-      token-types: 6.2.1
+      token-types: 6.2.2
       uint8array-extras: 1.6.0
     transitivePeerDependencies:
       - supports-color
@@ -2985,9 +2985,9 @@ snapshots:
 
   toidentifier@1.0.1: {}
 
-  token-types@6.2.1:
+  token-types@6.2.2:
     dependencies:
-      '@borewit/text-codec': 0.2.3
+      '@borewit/text-codec': 1.0.0
       '@tokenizer/token': 1.0.0
       ieee754: 1.2.1
 

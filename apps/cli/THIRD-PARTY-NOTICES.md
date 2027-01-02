@@ -46,63 +46,63 @@ does.
 | `@hookform/resolvers` | 7.0.29 | MIT | Copyright (c) 2019-present Beier(Bill) Luo | 1 |
 | `@next/env` | 16.5.3 | MIT | Copyright (c) 2025 Vercel, Inc. | 1 |
 | `@next/safe-image-optimization` | 0.0.5 | MIT | Copyright (c) 2026 Vercel, Inc. | 1 |
-| `@radix-ui/react-accessible-icon` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-accordion` | 1.3.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-alert-dialog` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-arrow` | 1.1.21 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-aspect-ratio` | 1.2.4 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-avatar` | 1.3.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-checkbox` | 1.4.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-collapsible` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-collection` | 1.2.4 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-accessible-icon` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-accordion` | 1.3.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-alert-dialog` | 1.2.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-arrow` | 1.1.22 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-aspect-ratio` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-avatar` | 1.3.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-checkbox` | 1.4.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-collapsible` | 1.2.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-collection` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
 | `@radix-ui/react-compose-refs` | 1.1.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
 | `@radix-ui/react-context` | 1.3.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-context-menu` | 2.5.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-dialog` | 1.3.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-context-menu` | 2.5.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-dialog` | 1.3.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
 | `@radix-ui/react-direction` | 1.2.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-dismissable-layer` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-dropdown-menu` | 2.3.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-focus-guards` | 1.2.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-focus-scope` | 1.3.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-form` | 0.3.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-hover-card` | 1.3.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-id` | 1.1.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-label` | 2.1.21 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-menu` | 2.3.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-menubar` | 1.3.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-navigation-menu` | 1.4.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-one-time-password-field` | 0.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-password-toggle-field` | 0.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-popover` | 1.4.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-popper` | 1.5.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-portal` | 1.3.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-presence` | 1.1.15 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-primitive` | 2.2.4 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-progress` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-radio-group` | 1.5.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-roving-focus` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-scroll-area` | 1.4.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-select` | 2.5.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-separator` | 1.2.4 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-slider` | 1.7.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-slot` | 1.5.4 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-switch` | 1.4.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-tabs` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-toast` | 1.3.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-toggle` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-toggle-group` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-toolbar` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-tooltip` | 1.5.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-use-callback-ref` | 1.1.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-use-controllable-state` | 1.3.4 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-use-effect-event` | 0.0.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-use-escape-keydown` | 1.1.8 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-dismissable-layer` | 1.3.0 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-dropdown-menu` | 2.3.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-focus-guards` | 1.2.3 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-focus-scope` | 1.4.0 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-form` | 0.3.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-hover-card` | 1.3.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-id` | 1.1.8 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-label` | 2.1.22 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-menu` | 2.3.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-menubar` | 1.3.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-navigation-menu` | 1.4.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-one-time-password-field` | 0.3.0 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-password-toggle-field` | 0.2.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-popover` | 1.5.0 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-popper` | 1.5.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-portal` | 1.3.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-presence` | 1.1.16 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-primitive` | 2.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-progress` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-radio-group` | 1.5.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-roving-focus` | 1.3.0 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-scroll-area` | 1.4.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-select` | 2.5.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-separator` | 1.2.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-slider` | 1.7.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-slot` | 1.5.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-switch` | 1.4.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-tabs` | 1.2.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-toast` | 1.3.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-toggle` | 1.2.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-toggle-group` | 1.2.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-toolbar` | 1.2.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-tooltip` | 1.5.2 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-use-callback-ref` | 1.1.8 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-use-controllable-state` | 1.3.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-use-effect-event` | 0.0.8 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-use-escape-keydown` | 1.1.9 | MIT | Copyright (c) 2022 WorkOS | 1 |
 | `@radix-ui/react-use-is-hydrated` | 0.1.5 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-use-layout-effect` | 1.1.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-use-layout-effect` | 1.1.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
 | `@radix-ui/react-use-previous` | 1.1.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-use-size` | 1.1.8 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/react-visually-hidden` | 1.2.17 | MIT | Copyright (c) 2022 WorkOS | 1 |
-| `@radix-ui/utils` | 0.0.6 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-use-size` | 1.1.9 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/react-visually-hidden` | 1.2.18 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `@radix-ui/utils` | 0.0.7 | MIT | Copyright (c) 2022 WorkOS | 1 |
 | `@standard-schema/utils` | 0.3.0 | MIT | Copyright (c) 2024 Fabian Hiller | 1 |
 | `@swc/helpers` | 0.5.24 | Apache-2.0 | Copyright 2024 SWC contributors. | 4 |
 | `@virtuoso.dev/gurx` | 1.2.3 | MIT | Copyright (c) 2024 Petyo Ivanov | 1 |
@@ -123,7 +123,7 @@ does.
 | `next-themes` | 0.4.6 | MIT | Copyright (c) 2022 Paco Coursey | 1 |
 | `picocolors` | 1.1.1 | ISC | Copyright (c) 2021-2024 Oleksii Raspopov, Kostiantyn Denysov, Anton Verinov | 2 |
 | `postcss` | 8.5.23 | MIT | Copyright 2013 Andrey Sitnik <andrey@sitnik.es> | 1 |
-| `radix-ui` | 1.9.1 | MIT | Copyright (c) 2022 WorkOS | 1 |
+| `radix-ui` | 1.10.0 | MIT | Copyright (c) 2022 WorkOS | 1 |
 | `react` | 19.3.1 | MIT | Copyright (c) Meta Platforms, Inc. and affiliates. | 1 |
 | `react-dom` | 19.3.1 | MIT | Copyright (c) Meta Platforms, Inc. and affiliates. | 1 |
 | `react-hook-form` | 7.94.0 | MIT | Copyright (c) 2019-present Beier(Bill) Luo | 1 |
@@ -323,7 +323,7 @@ for them, and what they ask for in turn.
 
 | Package | Version | License | Copyright | Text |
 | --- | --- | --- | --- | --- |
-| `@borewit/text-codec` | 0.2.3 | MIT | Copyright © 2025 Borewit | 1 |
+| `@borewit/text-codec` | 1.0.0 | MIT | Copyright © 2025 Borewit | 1 |
 | `@tokenizer/inflate` | 0.6.1 | MIT | Copyright (c) 2024, Borewit | 1 |
 | `@tokenizer/token` | 1.0.0 | MIT | Copyright (c) 2020-2026 Borewit | 1 |
 | `ansi-regex` | 5.0.1 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com) | 1 |
@@ -372,7 +372,7 @@ for them, and what they ask for in turn.
 | `supports-color` | 7.2.0 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com) | 1 |
 | `thenify` | 3.3.1 | MIT | Copyright (c) 2014-2016 Jonathan Ong me@jongleberry.com and contributors | 1 |
 | `thenify-all` | 1.6.0 | MIT | Copyright (c) 2014 Jonathan Ong me@jongleberry.com | 1 |
-| `token-types` | 6.2.1 | MIT | Copyright © 2026 Borewit | 1 |
+| `token-types` | 6.2.2 | MIT | Copyright © 2026 Borewit | 1 |
 | `uint8array-extras` | 1.6.0 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) | 1 |
 | `undici` | 8.14.1 | MIT | Copyright (c) Matteo Collina and Undici contributors | 1 |
 | `wrap-ansi` | 7.0.0 | MIT | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) | 1 |
